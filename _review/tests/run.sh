@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+site=$(sh build.sh)
+dir=$(dirname "$site")
+python -m http.server 18721 --bind 127.0.0.1 -d "$dir" >"$dir/server.log" 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+sleep 1
+kill -0 "$server"
+for test in templates smoke release; do
+ sed 's/localhost:8091/127.0.0.1:18721/g' "../tests/$test.py" > "$dir/$test.py"
+ python "$dir/$test.py"
+done
+python tests/import.py
+python tests/proof.py "${1:-$dir/results}"
