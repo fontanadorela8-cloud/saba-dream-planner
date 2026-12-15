@@ -1,0 +1,91 @@
+*{box-sizing:border-box}
+:root{--ink:#443952;--purple:#776095;--line:#e6deec}
+body{margin:0;color:var(--ink);background:#fffcfa;font:16px/1.8 system-ui,sans-serif}
+.wrap{width:min(1120px,90%);margin:auto}
+a{text-decoration:none;color:inherit}
+header{background:#fffcfa;position:relative;z-index:3}
+header .wrap,nav,.brand,.hero .wrap{display:flex;align-items:center;justify-content:space-between}
+header .wrap{height:82px}
+.brand,h1,h2{font-family:Georgia,"Noto Serif TC","Songti TC",serif;letter-spacing:.06em}
+.brand{gap:10px;color:#625079;font-size:23px;font-weight:bold}
+nav{gap:38px;font-size:15px}
+.support{border:1px solid #baa9ce;padding:7px 20px;border-radius:40px;color:var(--purple)}
+nav a:hover{color:#ac7196}
+#menu{display:none}
+.hero{overflow:hidden;background:radial-gradient(ellipse at 83% 90%,#edd5db,transparent 43%),radial-gradient(ellipse at 65% 20%,#ded5ef,transparent 53%),linear-gradient(110deg,#fdf6ef,#f6edf6 46%,#eee4f5)}
+.hero .wrap{min-height:525px;position:relative}
+.intro{z-index:1;padding:48px 0}
+small{color:#866e97;font:bold 12px Georgia;letter-spacing:.19em}
+h1{font-size:clamp(44px,5vw,68px);line-height:1.25;margin:18px 0 20px;font-weight:600}
+em{font-weight:400;font-size:1.13em;color:#81659d;letter-spacing:.025em}
+i{font:42px Georgia;color:#bf905b;vertical-align:middle}
+p,.note{color:#6c6276}
+.intro p{letter-spacing:.06em;line-height:2;margin-bottom:28px}
+.cta,.download{display:inline-block;background:#765c93;color:white;padding:13px 27px;border-radius:40px;box-shadow:0 6px 16px #65427e24;letter-spacing:.07em}
+.note,.hint,#status{font-size:13px}
+.note{margin-left:20px}
+.scene{position:absolute;right:0;width:520px;height:500px;transform:rotate(11deg);pointer-events:none}
+.orbit{position:absolute;inset:60px -38px;border:1px solid #fff9;border-radius:50%;transform:rotate(-43deg)}
+.orbit:before,.orbit:after{content:"✦";position:absolute;color:white;font-size:50px;top:13%;left:10%;text-shadow:32px 34px 0 #fff9}
+.orbit:after{top:59%;left:96%;font-size:34px}
+.book{position:absolute;left:104px;top:49px;width:288px;height:394px;background:repeating-linear-gradient(#fbebce 0 1px,#fff6e7 1px 3px);border-radius:12px 21px 22px 12px;box-shadow:1px 4px #9678a1,-4px 14px 14px #49344942,-14px 32px 40px #50375542}
+.book:before{content:"";position:absolute;bottom:-40px;left:47px;width:16px;height:48px;background:linear-gradient(90deg,#947298,#d2a6c0,#a784ad);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.cover{position:absolute;inset:-5px -1px 10px -4px;border-radius:10px 19px 19px 10px;background:linear-gradient(90deg,#867294,#bba7d0 3%,#907da7 5%,transparent 7%),linear-gradient(140deg,#cbb7df,#af97c6 65%,#9c84b3);box-shadow:inset 0 2px 4px #fff9,0 3px 4px #49355666;text-align:center;color:#ffebbc;font:9px Georgia;text-shadow:0 1px 1px #876144;padding:59px 10px 0}
+.cover:before{content:"";position:absolute;inset:18px 22px 18px 29px;border:1px solid #ffe5ada6;border-radius:5px}
+.cover:after{content:"";position:absolute;right:31px;top:-2px;height:103%;width:13px;background:linear-gradient(90deg,#8d779e,#c4accf,#9276a5);box-shadow:2px 1px 4px #543e6566;border-radius:3px}
+.cover b{font-size:19px}
+.cover div{font:italic 63px Georgia;margin:11px 0 5px}
+.cover svg{width:193px;fill:none;stroke:#ffebbc;stroke-width:1.2;margin-top:18px}
+.pen{position:absolute;left:435px;top:108px;width:17px;height:320px;border-radius:9px;background:linear-gradient(#0000 34%,#bf8d52 34%,#ffeab2 36%,transparent 36%),linear-gradient(90deg,#b48a6b,#fff4da 21%,#f1cec2 67%,#ad7d61);box-shadow:5px 9px 9px #63464c50;transform:rotate(6deg)}
+.pen:before,.pen:after{content:"";position:absolute;background:linear-gradient(90deg,#af713b,#ffefac,#9b6434);top:7px;left:9px;width:6px;height:85px;border-radius:8px}
+.pen:after{top:98%;left:1px;width:15px;height:26px;clip-path:polygon(0 0,100% 0,50% 100%)}
+section.wrap{padding:48px 0 26px}
+h2{font-size:30px;margin:6px 0 24px}
+#gallery{display:grid;grid-template-columns:repeat(8,1fr);gap:14px}
+button,select,textarea,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:white;padding:7px 10px;max-width:100%}
+button,select,input{cursor:pointer}
+button:hover,.cta:hover{filter:brightness(.94)}
+#gallery button{background:none;border:none;font-size:14px;padding:0}
+.swatch{display:grid;place-items:center;position:relative;border-radius:14px;height:132px;color:#fff4d5;background:radial-gradient(circle at 10% 0%,#fff5,transparent 65%),var(--tone);margin-bottom:9px;font:42px Georgia;overflow:hidden}
+.swatch:before{content:"";position:absolute;inset:9px;border:1px solid #fff7;border-radius:50% 50% 6px 6px}
+.swatch img{position:absolute;width:100%;height:100%;object-fit:cover}
+.swatch span{position:absolute;bottom:12px;font:13px Georgia;letter-spacing:2px}
+[aria-pressed=true] .swatch{outline:2px solid var(--purple);outline-offset:3px}
+.workspace{display:grid;grid-template-columns:310px 1fr;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:white}
+aside{padding:22px;font-size:14px}
+select,textarea,input[type=range]{width:100%;margin:4px 0 12px;accent-color:var(--purple)}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:16px 0;min-width:0}
+input[type=color]{padding:2px;height:38px;vertical-align:middle}
+#add{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.download{padding:8px;letter-spacing:0}
+.desk{background:#f2edf4;padding:5%}
+canvas{width:100%;display:block;touch-action:none;box-shadow:0 6px 21px #4d365622;cursor:move}
+footer{text-align:center;background:#f7eff6;padding:54px 5%;margin-top:36px}
+footer img{display:block;width:150px;margin:auto}
+@media(max-width:1050px){
+.scene{right:-8%;scale:.8}
+#gallery{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:800px){
+header .wrap{height:68px}
+#menu{display:block;background:none;border:none;font-size:23px}
+nav{display:none;position:absolute;top:100%;left:0;width:100%;background:#fffcfa;padding:20px;gap:20px;box-shadow:0 12px 15px #43234412}
+nav.open,.hero .wrap{display:flex;flex-direction:column}
+.intro{text-align:center;padding:38px 0 0}
+.intro p{font-size:14px;margin:12px 0 20px}
+h1{font-size:clamp(34px,9.6vw,49px);margin:12px 0}
+small{font-size:10px}
+.note{display:block;margin:10px 0 0}
+.scene{position:relative;right:auto;scale:.59;margin:-102px 0}
+.workspace{display:flex;flex-direction:column-reverse}
+#gallery{gap:14px 9px}
+#gallery button{font-size:12px;align-self:start}
+.swatch{height:106px;font-size:30px}
+h2{font-size:25px}
+section.wrap{padding:32px 0 12px}
+}
+@page{size:A4 portrait;margin:0}
+@media print{
+header,main{display:none}
+#paper{display:block;width:194mm;height:auto;margin:8mm auto 0}
+}
