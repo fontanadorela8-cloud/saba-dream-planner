@@ -7,7 +7,20 @@ const styles = [
  ['09','北歐慢生活','#94acbe','❄'],['14','世界旅行手札','#99705e','✈']
 ];
 const templates = [
- ['年度願景','我的年度關鍵字','想成為的自己','夢想中的生活','給未來的自己']
+ ['年度願景','我的年度關鍵字','想成為的自己','夢想中的生活','給未來的自己'],
+ ['年度目標','工作與學習','生活與健康','財務與儲蓄','關係與陪伴'],
+ ['年度總覽'],['四季計畫','春 ・ 一月至三月','夏 ・ 四月至六月','秋 ・ 七月至九月','冬 ・ 十月至十二月'],
+ ['月度計畫'],['習慣追蹤'],
+ ['夢想清單','想完成的事','第一步','預計日期','達成紀錄'],
+ ['年度回顧','這一年的關鍵字','最深刻的回憶','克服的挑戰','寫給 2028 的自己'],
+ ['財富管理','日期','收支項目','金額','結餘'],
+ ['心情日記','今天的天氣與心情','發生了什麼','心裡的感受','我可以如何照顧自己'],
+ ['健康管理','日期','睡眠時數','運動紀錄','飲水量'],
+ ['閱讀學習','書名／課程','進度','心得摘記','實踐方法'],
+ ['旅行計畫','目的地與日期','交通與住宿','行李清單','每日行程與預算'],
+ ['人際關係','姓名','上次聯絡','重要日子','下次邀約'],
+ ['專案管理','任務','負責人','截止日期','進度'],
+ ['感恩日記','今天值得感謝的小事','想感謝的人','想感謝的自己','明天想傳遞的善意']
 ];
 const $ = id => document.getElementById(id);
 const canvas = document.querySelector('canvas');
@@ -70,19 +83,57 @@ async function choose(i){
 function item(content,x,y,size=17,type='text'){
  return {type,content,x,y,size,font:'serif',color:'#514256'};
 }
+function calendar(year,month){
+ const start=new Date(Date.UTC(year,month-1,1)).getUTCDay();
+ const days=new Date(Date.UTC(year,month,0)).getUTCDate();
+ return Array.from({length:days},(_,i)=>[i+1,(start+i)%7,Math.floor((start+i)/7)]);
+}
+const monthly = ()=>[4,5].includes(+template.value);
 function layout(){
  const [title,...labels] = templates[template.value];
- const items = [item(title,55,92,34),item('你的名字',430,102,16)];
+ const n=+template.value,m=+month.value;
+ const items = [item(title+(monthly()?' ・ '+m+' 月':''),55,92,31),item('你的名字',430,102,16)];
  if(mode.selectedIndex===2) return [];
- const zones = [[55,163,510,126],[55,313,244,260],[321,313,244,260],[55,597,510,218]];
- zones.forEach(([x,y,w,h],i)=>{
-  items.push({...item('',x,y,100,'box'),w,h,color:styles[styleIndex][2]});
-  if(mode.selectedIndex===0) items.push(item(labels[i],x+15,y+15));
- });
+ const guided=mode.selectedIndex===0;
+ function frame(x,y,w,h,label,rows=1,cols=1){
+  items.push({...item('',x,y,100,'box'),w,h,rows,cols,theme:true});
+  if(guided && label)items.push(item(label,x+13,y+13,16));
+ }
+ function dates(mm,x,y,cell,row,mini){
+  [...'日一二三四五六'].forEach((d,i)=>items.push(item(d,x+i*cell,y,mini?11:15)));
+  for(const [d,col,r] of calendar(2027,mm)){
+   items.push(item(String(d),x+col*cell,y+(mini?row:38)+r*row,mini?11:15));
+  }
+ }
+ if(n===2){
+  for(let i=0;i<12;i++){
+   const x=49+i%3*177,y=153+Math.floor(i/3)*168;
+   frame(x,y,166,157);
+   items.push(item(i+1+' 月',x+12,y+8,14));
+   dates(i+1,x+12,y+35,21,16,true);
+  }
+ }else if(n===4){
+  frame(51,190,518,492,'',6,7);
+  dates(m,60,162,74,82,false);
+  frame(51,705,518,108,'本月重點');
+ }else if(n===5){
+  const days=calendar(2027,m);
+  frame(55,165,510,19*(days.length+1),'',days.length+1,6);
+  days.forEach(([d,col])=>items.push(item(d+'　'+'日一二三四五六'[col],66,169+19*d,11)));
+  if(guided)for(let i=0;i<5;i++)items.push(item('習慣 '+(i+1),153+i*85,168,11));
+ }else if([6,8,10,11,13,14].includes(n)){
+  frame(54,165,512,640,'',16,4);
+  if(guided)labels.forEach((label,i)=>items.push(item(label,64+128*i,176,14)));
+ }else if([1,3].includes(n)){
+  labels.forEach((label,i)=>frame(55+i%2*267,165+Math.floor(i/2)*335,244,310,label));
+ }else{
+  const zones=[[55,163,510,126],[55,313,244,260],[321,313,244,260],[55,597,510,218]];
+  zones.forEach((zone,i)=>frame(...zone,labels[i]));
+ }
  return items;
 }
 function save(){
- state.style = styleIndex;
+
  try{
   localStorage.setItem(key,JSON.stringify(state));
   localStorage.setItem('saba-style',styleIndex);
@@ -90,8 +141,8 @@ function save(){
  }catch{$('status').textContent='無法儲存，請下載備份'}
 }
 function openPage(){
- $('monthLabel').hidden = true;
- key = ['saba2027',template.value,mode.selectedIndex,month.value].join('-');
+ $('monthLabel').hidden = !monthly();
+ key = ['saba2027',template.value,mode.selectedIndex,monthly()?month.value:1].join('-');
  let draft;
  try{
   draft=JSON.parse(localStorage.getItem(key));
@@ -109,12 +160,16 @@ function select(o){
  $('tools').disabled=!o;
  const text=o?.type==='text';
  $('content').hidden=$('font').hidden=!text;
- $('size').max=text?100:250;
- for(const name of fields) if(o) $(name).value=o[name];
+ $('size').max=text?100:o?.type==='decor'?250:Math.min(250,Math.floor(62000/(o?.w||270)),Math.floor(87700/(o?.h||150)));
+ for(const name of fields) if(o) $(name).value=name==='color' && o.theme?styles[styleIndex][2]:o[name];
  draw();
 }
 for(const name of fields) $(name).oninput=e=>{
+ if(name==='color') selected.theme=false;
  selected[name]=name==='size'?+e.target.value:e.target.value;
+ const [w,h]=measure(canvas.getContext('2d'),selected);
+ selected.x=Math.max(0,Math.min(selected.x,620-w));
+ selected.y=Math.max(0,Math.min(selected.y,877-h));
  draw();save();
 };
 $('remove').onclick=()=>{
@@ -158,17 +213,15 @@ function draw(target=canvas,art=preview){
  }
  for(const o of state.items){
   const [w,h,lines]=measure(c,o);
-  c.fillStyle=c.strokeStyle=o.color;
+  c.fillStyle=c.strokeStyle=o.theme?tone:o.color;
   c.lineWidth=1;
   if(lines.length) lines.forEach((line,i)=>c.fillText(line,o.x,o.y+i*o.size*1.32));
   else{
    c.strokeRect(o.x,o.y,w,h);
-   if(o.type==='table'){
-    for(let i=1;i<4;i++){
-     c.fillRect(o.x+w*i/4,o.y,1,h);
-     c.fillRect(o.x,o.y+h*i/4,w,1);
-    }
-   }
+   const rows=o.rows|| (o.type==='table'?4:1);
+   const cols=o.cols|| (o.type==='table'?4:1);
+   for(let i=1;i<cols;i++)c.fillRect(o.x+w*i/cols,o.y,1,h);
+   for(let i=1;i<rows;i++)c.fillRect(o.x,o.y+h*i/rows,w,1);
   }
   if(target===canvas && o===selected){
    c.setLineDash([4,3]);c.strokeStyle='#8762bf';
@@ -229,6 +282,13 @@ function makePDF(jpeg){
 }
 async function output(kind){
  try{
+  if(state.items.some(o=>{
+   const [w,h]=measure(canvas.getContext('2d'),o);
+   return o.x+w>620.01 || o.y+h>877.01;
+  })){
+   $('status').textContent='內容超出紙張，請縮小或分段後再輸出';
+   return;
+  }
   const id=styles[styleIndex][0], art=await loadArt('original',id);
   if(id!==styles[styleIndex][0])return;
   const page=document.createElement('canvas');
@@ -239,7 +299,9 @@ async function output(kind){
   const url=URL.createObjectURL(kind==='pdf'?makePDF(blob):blob);
   setTimeout(()=>URL.revokeObjectURL(url),120000);
   if(kind==='print'){
-   $('paper').src=url;await $('paper').decode();window.print();
+   $('paper').src=url;await $('paper').decode();
+   explicitPrint=true;
+   window.print();
   }else{
    const link=document.createElement('a');
    link.download='Saba-2027-'+code(+template.value)+'.'+kind;
@@ -249,3 +311,13 @@ async function output(kind){
 }
 for(const kind of ['png','pdf','print']) $(kind).onclick=()=>output(kind);
 openPage();
+
+let explicitPrint=false;
+window.addEventListener('beforeprint',()=>{
+ if(explicitPrint)return;
+ const page=document.createElement('canvas');
+ page.width=2480;page.height=3508;
+ draw(page);
+ $('paper').src=page.toDataURL();
+});
+window.addEventListener('afterprint',()=>{explicitPrint=false});
