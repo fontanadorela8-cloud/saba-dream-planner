@@ -89,3 +89,29 @@ section.wrap{padding:32px 0 12px}
 header,main{display:none}
 #paper{display:block;width:194mm;height:auto;margin:8mm auto 0}
 }
+#avatar{width:46px;height:46px;border-radius:50%}
+.social{display:flex;gap:18px;font-size:14px;color:#614679;margin-top:18px}
+.social a{border-bottom:1px solid #b9a6cb}
+footer .social{justify-content:center}
+dialog{width:min(92%,480px);padding:30px;border:1px solid var(--line);border-radius:22px;background:#fffcfa;color:var(--ink)}
+dialog h2{font-size:22px}
+dialog::backdrop{background:#39234c70}
+dialog .social{margin-bottom:26px}
+#gallery h3{grid-column:1/-1;margin:12px 0 0;font:600 19px serif;letter-spacing:.1em}
+.swatch img.sheet{width:400%;height:200%;max-width:none;object-fit:fill}
+.swatch span{z-index:1;bottom:5px;background:#37273dbf;border-radius:20px;padding:3px 9px;color:white}
+#stickers{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 14px}
+#gridOptions input{width:65px;margin-bottom:10px}
+.workspace>*{min-width:0}
+.desk{align-self:stretch}
+canvas{position:sticky;top:16px}
+@media(max-width:800px){
+.intro .social{justify-content:center}
+.desk{padding:4% 8%}
+aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;padding:14px}
+aside>fieldset,aside>p,aside>label:has(#layers),#print{grid-column:1/-1}
+#add,#stickers{grid-template-columns:1fr;margin:6px 0}
+#tools{grid-row:1;grid-column:1/-1}
+aside button{margin:2px 0}
+textarea,select{font-size:16px}
+}

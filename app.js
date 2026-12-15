@@ -1,10 +1,18 @@
 'use strict';
-const config = { art: [], sponsor: '', qr: '', showQR: false };
+const config = { art: [], font: '' };
 const styles = [
  ['01','夢幻花園','#bb849d','❀'],['02','星空童話','#484874','☾'],
  ['03','法式浪漫','#ce9181','⚜'],['04','森林療癒','#64877b','♧'],
  ['11','復古金色藝術','#ad844d','✵'],['13','都會知性女子','#856580','◇'],
- ['09','北歐慢生活','#94acbe','❄'],['14','世界旅行手札','#99705e','✈']
+ ['09','北歐慢生活','#94acbe','❄'],['14','世界旅行手札','#99705e','✈'],
+ ['A01','立體派拼貼','#32716d'],['A02','復古礦物色油畫','#945739'],
+ ['A03','森林詩意繪本','#657947'],['A04','雨夜印象派','#485577'],
+ ['A05','日系電影油畫','#c37782'],['A06','聲音與時間','#68427a'],
+ ['A07','當代極簡藝術','#a34134'],['A08','韓系時尚網漫','#b4587f'],
+ ['M01','兒童粗筆醜萌','#528a31'],['M02','厭世冷幽默','#555356'],
+ ['M03','韓系怪可愛','#9771ab'],['M04','法式天真藝術','#bc6744'],
+ ['M05','暴躁蠟筆','#e26326'],['M06','荒謬超現實','#866644'],
+ ['M07','日系鬆弛感','#73764e'],['M08','怪萌黏土藝術','#35798f']
 ];
 const templates = [
  ['年度願景','我的年度關鍵字','想成為的自己','夢想中的生活','給未來的自己'],
@@ -37,51 +45,83 @@ $('menu').onclick = () => {
 document.querySelector('nav').onclick = () => {
  if($('menu').getAttribute('aria-expanded')==='true') $('menu').click();
 };
-if(config.sponsor){
- const link = document.createElement('a');
- link.href = config.sponsor;
- link.textContent = '前往方格子贊助 →';
- $('donate').replaceChildren(link);
- if(config.showQR && config.qr){
-  const qr = new Image();
-  qr.src = config.qr;
-  qr.alt = '方格子贊助 QR Code';
-  $('donate').append(qr);
+const socialLinks=[
+ ['Facebook','https://www.facebook.com/profile.php?id=61595338683645'],
+ ['TikTok','https://www.tiktok.com/@yinyinshenji'],
+ ['YouTube','https://www.youtube.com/@%E9%AF%96%E9%AD%9ASaba%E8%AA%AA%E8%AA%AA']
+];
+for(const group of document.querySelectorAll('.social')){
+ for(const [name,url] of socialLinks){
+  const link=document.createElement('a');
+  link.href=url;
+  link.textContent=name;
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  group.append(link);
  }
 }
+const halls=['夢幻生活館','人文藝術館','醜萌怪物館'];
 function artPath(kind,id){return './assets/'+kind+'/'+id+'.webp'}
-styles.forEach(([id,name,tone,icon],i)=>{
- const button = document.createElement('button');
- button.innerHTML = '<div class="swatch" style="--tone:'+tone+'">'+icon+'<span>'+id+'</span></div>'+name;
- if(config.art.includes(id)){
-  const img = new Image();
-  img.loading = 'lazy';
-  img.src = artPath('thumb',id);
-  img.alt = id;
-  button.firstChild.append(img);
+const galleryButtons=styles.map(([id,name,tone],i)=>{
+ if(i%8===0){
+  const heading=document.createElement('h3');
+  heading.textContent=halls[i/8];
+  $('gallery').append(heading);
  }
- button.onclick = ()=>{choose(i); save()};
+ $('styleChoice').add(new Option(name,i));
+ const button=document.createElement('button');
+ button.innerHTML='<div class="swatch" style="--tone:'+tone+'"><span>'+id+'</span></div>'+name;
+ const img=new Image();
+ img.loading='lazy';
+ img.alt='';
+ if(config.art.includes(id))img.src=artPath('thumb',id);
+ else{
+  img.className='sheet';
+  img.style.left=-(i%4)*100+'%';
+  img.style.top=-Math.floor(i%8/4)*100+'%';
+  img.src=artPath('thumb',Math.floor(i/8));
+ }
+ button.firstChild.append(img);
+ button.onclick=()=>{choose(i);save()};
  $('gallery').append(button);
+ return button;
 });
-async function loadArt(kind,id){
- if(!config.art.includes(id)) return null;
- const img = new Image();
- img.src = artPath(kind,id);
- await img.decode();
- return img;
+$('styleChoice').onchange=e=>{choose(+e.target.value);save()};
+const images=new Map();
+function loadImage(src){
+ if(!images.has(src)){
+  const img=new Image();
+  img.src=src;
+  images.set(src,img.decode().then(()=>img).catch(error=>{images.delete(src);throw error}));
+ }
+ return images.get(src);
+}
+function loadArt(kind,id){
+ if(config.art.includes(id))return loadImage(artPath(kind,id));
+ const group=Math.floor(styles.findIndex(row=>row[0]===id)/8);
+ return loadImage(artPath(kind==='original'?'demo':'thumb',group));
+}
+function tile(c,img,index,columns,x,y,size){
+ const w=img.width/columns,h=img.height/2;
+ c.drawImage(img,index%columns*w+3,Math.floor(index/columns)*h+3,w-6,h-6,x,y,size,size);
+}
+let characters;
+function ensureCharacters(){
+ return loadImage(artPath('demo','characters')).then(img=>characters=img);
 }
 async function choose(i){
- styleIndex = i;
- [...$('gallery').children].forEach((button,j)=>button.setAttribute('aria-pressed',i===j));
- preview = null;
+ styleIndex=i;
+ $('styleChoice').value=i;
+ galleryButtons.forEach((button,j)=>button.setAttribute('aria-pressed',i===j));
+ preview=null;
  draw();
  try{
-  const img = await loadArt('preview',styles[i][0]);
-  if(styleIndex===i){preview=img; draw()}
+  const img=await loadArt('preview',styles[i][0]);
+  if(styleIndex===i){preview=img;draw()}
  }catch{$('status').textContent='預覽插畫載入失敗'}
 }
 function item(content,x,y,size=17,type='text'){
- return {type,content,x,y,size,font:'serif',color:'#514256'};
+ return {type,content,x,y,size,font:'F04',color:'#514256'};
 }
 function calendar(year,month){
  const start=new Date(Date.UTC(year,month-1,1)).getUTCDay();
@@ -149,13 +189,44 @@ function openPage(){
   styleIndex=Number(localStorage.getItem('saba-style'))||0;
  }catch{}
  state = draft || {items:layout(),opacity:75};
+ state.art ??= item('主插畫',310,40,94,'art');
+ if(state.items.some(o=>o.type==='sticker'))ensureCharacters().then(()=>draw()).catch(assetError);
  $('opacity').value=state.opacity;
  choose(styleIndex);
  select(state.items.find(o=>o.type==='text'));
 }
 template.onchange=mode.onchange=month.onchange=openPage;
 $('opacity').oninput=e=>{state.opacity=+e.target.value;draw();save()};
+function assetError(){$('status').textContent='插畫或字型載入失敗，請重新整理'}
+const layerList=()=>[state.art,...state.items];
+function layerName(o,i){
+ const label=o.content || (o.type==='table'||o.rows>1?'表格':'框框');
+ return (i+1)+' ・ '+label.slice(0,24);
+}
+$('layers').onchange=e=>select(layerList()[+e.target.value]);
+for(const field of ['rows','cols']){
+ $(field).onchange=e=>{
+  selected[field]=Math.max(1,Math.min(50,Math.round(+e.target.value)));
+  select(selected);save();
+ };
+}
+[...$('stickers').children].forEach((button,i)=>button.onclick=async()=>{
+ try{
+  await ensureCharacters();
+  const o=item(button.textContent.slice(1),60+i*125,192,90,'sticker');
+  o.index=i;
+  state.items.push(o);select(o);save();
+ }catch{assetError()}
+});
 function select(o){
+ const layers=layerList();
+ $('layers').replaceChildren(...layers.map((obj,i)=>new Option(layerName(obj,i),i)));
+ $('layers').selectedIndex=layers.indexOf(o);
+ $('gridOptions').hidden=!['table','box'].includes(o?.type);
+ for(const field of ['rows','cols'])$(field).value=o?.[field]||(o?.type==='table'?4:1);
+ $('color').hidden=['art','sticker'].includes(o?.type);
+ if(o===state.art)$('remove').textContent=o.hidden?'顯示插畫':'隱藏插畫';
+ else $('remove').textContent='刪除';
  selected=o;
  $('tools').disabled=!o;
  const text=o?.type==='text';
@@ -167,12 +238,14 @@ function select(o){
 for(const name of fields) $(name).oninput=e=>{
  if(name==='color') selected.theme=false;
  selected[name]=name==='size'?+e.target.value:e.target.value;
+ if(name==='content')$('layers').selectedOptions[0].textContent=layerName(selected,$('layers').selectedIndex);
  const [w,h]=measure(canvas.getContext('2d'),selected);
  selected.x=Math.max(0,Math.min(selected.x,620-w));
  selected.y=Math.max(0,Math.min(selected.y,877-h));
  draw();save();
 };
 $('remove').onclick=()=>{
+ if(selected===state.art){selected.hidden=!selected.hidden;select(selected);save();return}
  state.items.splice(state.items.indexOf(selected),1);
  select(null);save();
 };
@@ -183,7 +256,8 @@ $('remove').onclick=()=>{
 });
 function measure(c,o){
  if(['box','table'].includes(o.type)) return [(o.w||270)*o.size/100,(o.h||150)*o.size/100,[]];
- c.font=o.size+'px '+o.font;
+ if(['art','sticker'].includes(o.type))return [o.size,o.size,[]];
+ c.font=o.size+'px '+(o.font==='F04'?'F04, "Kaiti TC", "DFKai-SB", cursive':o.font);
  const lines=[];
  for(const row of o.content.split('\n')){
   let line='';
@@ -199,10 +273,22 @@ function draw(target=canvas,art=preview){
  const c=target.getContext('2d'), tone=styles[styleIndex][2];
  c.setTransform(target.width/620,0,0,target.height/877,0,0);
  c.fillStyle='#fffefa';c.fillRect(0,0,620,877);
- if(art){
+ const layer=state.art;
+ if(art && !layer.hidden){
+  c.save();
   c.globalAlpha=state.opacity/100;
-  c.drawImage(art,0,0,620,877);
-  c.globalAlpha=1;
+  const {x,y,size}=layer;
+  if(config.art.includes(styles[styleIndex][0])){
+   const scale=size/94;
+   c.drawImage(art,x-310*scale,y-40*scale,620*scale,877*scale);
+  }else{
+   c.beginPath();c.arc(x+size/2,y+size/2,size/2,0,Math.PI*2);c.clip();
+   tile(c,art,styleIndex%8,4,x,y,size);
+  }
+  c.restore();
+  if(target===canvas && layer===selected){
+   c.strokeStyle=tone;c.strokeRect(x,y,size,size);
+  }
  }
  c.textBaseline='top';
  if(mode.selectedIndex!==2){
@@ -215,7 +301,13 @@ function draw(target=canvas,art=preview){
   const [w,h,lines]=measure(c,o);
   c.fillStyle=c.strokeStyle=o.theme?tone:o.color;
   c.lineWidth=1;
-  if(lines.length) lines.forEach((line,i)=>c.fillText(line,o.x,o.y+i*o.size*1.32));
+  if(o.type==='sticker'){
+   if(characters){
+    c.save();c.globalCompositeOperation='multiply';
+    tile(c,characters,o.index,2,o.x,o.y,w);
+    c.restore();
+   }
+  }else if(lines.length) lines.forEach((line,i)=>c.fillText(line,o.x,o.y+i*o.size*1.32));
   else{
    c.strokeRect(o.x,o.y,w,h);
    const rows=o.rows|| (o.type==='table'?4:1);
@@ -228,6 +320,12 @@ function draw(target=canvas,art=preview){
    c.strokeRect(o.x-4,o.y-4,w+8,h+8);c.setLineDash([]);
   }
  }
+ const avatar=$('avatar');
+ if(avatar.naturalWidth){
+  c.save();c.beginPath();c.arc(501,835,11,0,Math.PI*2);c.clip();
+  c.drawImage(avatar,490,824,22,22);c.restore();
+ }
+ c.fillStyle='#514256';c.font='12px serif';c.fillText('鯖魚說囉',518,829);
 }
 function point(e){
  const r=canvas.getBoundingClientRect();
@@ -235,7 +333,8 @@ function point(e){
 }
 canvas.onpointerdown=e=>{
  const [x,y]=point(e);
- const hit=[...state.items].reverse().find(o=>{
+ const hit=layerList().reverse().find(o=>{
+  if(o.hidden)return false;
   const [w,h]=measure(canvas.getContext('2d'),o);
   const a=x-o.x,b=y-o.y;
   return a>=-7 && b>=-7 && a<=w+7 && b<=h+7 &&
@@ -280,8 +379,13 @@ function makePDF(jpeg){
  write('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
  return new Blob(parts,{type:'application/pdf'});
 }
+const fontReady=config.font?new FontFace('F04','url('+config.font+')').load().then(font=>{
+ document.fonts.add(font);$('font').options[0].text='F04 童話手寫體';draw();
+}):Promise.resolve();
 async function output(kind){
+
  try{
+  await fontReady;
   if(state.items.some(o=>{
    const [w,h]=measure(canvas.getContext('2d'),o);
    return o.x+w>620.01 || o.y+h>877.01;
@@ -289,6 +393,8 @@ async function output(kind){
    $('status').textContent='內容超出紙張，請縮小或分段後再輸出';
    return;
   }
+  await $('avatar').decode();
+  if(state.items.some(o=>o.type==='sticker'))await ensureCharacters();
   const id=styles[styleIndex][0], art=await loadArt('original',id);
   if(id!==styles[styleIndex][0])return;
   const page=document.createElement('canvas');
@@ -309,8 +415,20 @@ async function output(kind){
   }
  }catch{$('status').textContent='輸出失敗，請檢查原圖或裝置記憶體'}
 }
-for(const kind of ['png','pdf','print']) $(kind).onclick=()=>output(kind);
+let reminded=false;
+try{reminded=sessionStorage.getItem('saba-reminder')==='1'}catch{}
+for(const kind of ['png','pdf','print']) $(kind).onclick=()=>{
+ if(reminded || kind==='print')return output(kind);
+ reminded=true;
+ try{sessionStorage.setItem('saba-reminder','1')}catch{}
+ $('continue').textContent='直接下載 '+kind.toUpperCase();
+ $('continue').onclick=()=>{$('reminder').close();output(kind)};
+ $('reminder').showModal();
+};
+$('cancel').onclick=()=>$('reminder').close();
 openPage();
+$('avatar').decode().then(()=>draw()).catch(assetError);
+fontReady.catch(assetError);
 
 let explicitPrint=false;
 window.addEventListener('beforeprint',()=>{

@@ -21,12 +21,12 @@ with sync_playwright() as pw:
         page.on('response',lambda r: errors.append(r.url) if r.status>=400 else None)
         page.goto('http://localhost:8091/saba-dream-planner/')
         assert page.evaluate('document.body.scrollWidth<=innerWidth')
-        assert page.locator('#gallery button').count()==8
+        assert page.locator('#gallery button').count()==24
         if width<500:
             page.tap('#menu')
             page.tap('nav a[href="#studio"]')
             assert not page.is_visible('nav')
-        page.click('#gallery button:nth-child(2)')
+        page.click('#gallery button:nth-of-type(2)')
         page.fill('#content','願景測試')
         page.click('#add button')
         page.fill('#content','我的夢想')
@@ -36,6 +36,7 @@ with sync_playwright() as pw:
         for kind in ['png','pdf']:
             with page.expect_download() as download:
                 page.click('#'+kind)
+                if kind=='png': page.click('#continue')
             file=download.value.path()
             if kind=='png':
                 im=Image.open(file)
