@@ -19,7 +19,7 @@ function syncLayers(){
  if(!inventory.art[currentPair()])missing.push('雙角色原圖');
  if(!inventory.font)missing.push('F04 字型');
  if(!inventory.logo)missing.push('金色雙角色 Logo');
-  const label=compactProof()?'雙角色構圖試稿 1055 × 1491':'審稿預覽';
+  const label=draftFor(currentPair())?'雙角色構圖試稿 '+draftFor(currentPair()).size:'審稿預覽';
  $('proof').textContent=currentPair()+' ・ '+label+(missing.length?' ・ 待提供'+missing.join('、'):' ・ 待驗收');
 }
 function setupPlanes(){
@@ -77,7 +77,7 @@ function paintPage(c,art,logo,editing){
  for(const o of ordered()){
   if(plane(o)===3&&!headingDrawn&&mode.selectedIndex!==2){
    c.fillStyle=t.ink;c.font='italic 17px Georgia';
-   c.fillText('2027   /   '+code(+template.value),compactProof()?140:38,25);
+   c.fillText('2027   /   '+code(+template.value),draftLayout()?.title ?? 38,25+(draftLayout()?.offset||0));
    headingDrawn=true;
   }
   const [w,h,lines]=measure(c,o);
@@ -109,7 +109,7 @@ function paintPage(c,art,logo,editing){
  if(!inventory.art[currentPair()]){
   c.fillStyle=t.ink;c.font='13px sans-serif';
   if(art){c.fillStyle='#fff9efd9';c.beginPath();c.roundRect(24,832,215,30,13);c.fill();c.fillStyle=t.ink}
-  c.fillText(art?'構圖試稿  ·  1055 × 1491  ·  未驗收':'排版測試  ·  '+t.name+'  /  '+currentPair()+'  ·  原畫待補',32,art?842:785);
+  c.fillText(art?'構圖試稿  ·  '+draftFor(currentPair()).size+'  ·  未驗收':'排版測試  ·  '+t.name+'  /  '+currentPair()+'  ·  原畫待補',32,art?842:785);
   c.shadowBlur=0;
  }
 }

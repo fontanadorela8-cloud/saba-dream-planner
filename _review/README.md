@@ -4,7 +4,7 @@
 
 ## 素材狀態
 
-正式滿版雙角色原圖 0/384。金色雙角色 Logo 與 F04 童話手寫體及網頁輸出授權尚缺。01 × P01 另有一份 1055 × 1491 的構圖實驗，僅用於單檔審稿預覽，未登錄為正式素材。程式匯入、視覺核對及品牌驗收分開記錄。不能從空白版型的測試結果推定美術通過。
+正式滿版雙角色原圖 0/384。金色雙角色 Logo 與 F04 童話手寫體及網頁輸出授權尚缺。01 × P01 與 01 × P02 各有一份 1055 × 1491 的構圖試稿，僅用於單檔審稿預覽，未登錄為正式素材。程式匯入、視覺核對及品牌驗收分開記錄。不能從空白版型的測試結果推定美術通過。
 
 ## 檔案與圖層
 
@@ -20,15 +20,19 @@
 ```sh
 python production.py 01--P01
 python production.py --ledger ASSETS.csv
+python production.py --missing --output /tmp/candidates > /tmp/prompts.txt
 ```
+
+第三條指令將尚未匯入且無同名候選檔的單張提示輸出成文字，每行一張。可逐行交給製圖工具。預設只列提示，帶 --model 才執行繪製。
 
 如另有 stable-diffusion.cpp 的 sd-cli、足夠記憶體、ImageMagick 及有使用權的本機 SDXL 模型，可執行以下單張候選圖命令。將模型路徑換成實際檔案。本機生成分支在目前雲端環境未實機驗證。此步驟不使用金色 Logo，也不自動核准或匯入。
 
 ```sh
-python production.py 01--P01 --model /path/to/model.safetensors --output /tmp/candidates
+python production.py 01--P02 --model /path/to/model.safetensors --output /tmp/candidates
+python production.py --missing --model /path/to/model.safetensors --output /tmp/candidates
 ```
 
-命令請求 2496 × 3520 並裁去左右各 8 像素及上下各 6 像素，不放大。模型不支援該解析度或記憶體不足時須更換可用的高解析度製圖工具。仔細檢查構圖、鯖魚和花豹後才將單張候選檔改為 --both.png 結尾。模型生成的近似畫面、拼圖、缺角、文字烙印、僅改色或以 Logo 補角色均不合格。
+第二條命令會依序處理缺件，資源需求高，請先驗證模型能完成單張繪製。重新執行會跳過已匯入的配對與候選目錄中既有的同名 PNG。候選檔仍須逐張檢視。命令請求 2496 × 3520 並裁去左右各 8 像素及上下各 6 像素，不放大。模型不支援該解析度或記憶體不足時須更換可用的高解析度製圖工具。仔細檢查構圖、鯖魚和花豹後才將單張候選檔改為 --both.png 結尾。模型生成的近似畫面、拼圖、缺角、文字烙印、僅改色或以 Logo 補角色均不合格。
 
 ## 匯入
 
@@ -40,7 +44,7 @@ python import-art.py /path/to/incoming
 python production.py --ledger ASSETS.csv
 ```
 
-檢查畫風及模板範圍、雙角色檔名、尺寸、透明度、解碼像素 SHA-256 及近似構圖指紋。比對本批與先前已匯入的其他配對。指紋可能誤判或漏判，仍需逐張美術複核。同配對再匯入會更新該組衍生檔。Logo 直接複製到 assets/brand/logo.png。字型直接複製到 assets/fonts/F04.woff2。
+檢查畫風及模板範圍、雙角色檔名、尺寸、透明度、解碼像素 SHA-256 及含水平、垂直翻轉的近似構圖指紋。比對本批與先前已匯入的其他配對。指紋可能誤判或漏判，仍需逐張美術複核。同配對再匯入會更新該組衍生檔。Logo 直接複製到 assets/brand/logo.png。字型直接複製到 assets/fonts/F04.woff2。
 
 ## 預覽與測試
 
@@ -49,9 +53,13 @@ site=$(sh build.sh)
 python -m http.server 18721 --bind 127.0.0.1 -d "$(dirname "$site")"
 ```
 
-路徑為 /saba-dream-planner/。停止伺服器後執行下列測試。需要 Python、Chromium、Playwright、Pillow、PyMuPDF 和 ImageMagick 6。合成像素測試只在暫存目錄執行。第二個選用參數僅供這次 01--P01 構圖試稿使用。正式全庫使用分檔預覽，避免將全部原圖嵌入一個 HTML。
+路徑為 /saba-dream-planner/。停止伺服器後執行下列測試。需要 Python、Chromium、Playwright、Pillow、PyMuPDF 和 ImageMagick 6。合成像素測試只在暫存目錄執行。第二個及後續參數可加入多張獨立 A4 比例的 PNG 試稿，命名為畫風--模板-draft.png。封裝器會拒絕錯誤代碼及完全相同的試稿檔案。試稿不登錄為正式原畫。正式全庫使用分檔預覽，避免將全部原圖嵌入一個 HTML。
 
 ```sh
 sh tests/run.sh /tmp/results
-sh tests/run.sh /tmp/proof /path/to/01--P01-draft.png
+sh tests/run.sh /tmp/proof /path/to/01--P01-draft.png /path/to/01--P02-draft.png
+sh tests/all_downloads.sh /tmp/downloads.csv
 ```
+
+
+最後一條指令在 18723 埠啟動隔離網站，由四個 Chromium 頁面分配 384 個配對，實際按下下載按鈕，逐檔核對配對、檔名唯一性、PNG 尺寸與檔案校驗、PDF 單頁 A4 和嵌入影像尺寸。每次檢查後刪除該測試暫存檔，全部成功才產生 CSV。此測試使用網站的庫存狀態，不會載入離線構圖試稿。缺件版型的通過紀錄不等於該張已完成美術。

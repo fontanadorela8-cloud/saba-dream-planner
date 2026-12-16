@@ -70,6 +70,7 @@ for i,(style,name,*_) in enumerate(catalog['styles']):
 assert len(jobs)==384 and len({row[2] for row in jobs.values()})==384
 parser=argparse.ArgumentParser()
 parser.add_argument('page',nargs='?')
+parser.add_argument('--missing',action='store_true',help='逐張處理尚未匯入且無候選稿的配對')
 parser.add_argument('--ledger',type=Path)
 parser.add_argument('--model',type=Path,help='local licensed SDXL checkpoint for stable-diffusion.cpp')
 parser.add_argument('--output',type=Path,default=Path('candidates'))
@@ -80,20 +81,31 @@ if args.ledger:
         w.writerow(['編號','畫風','模板','核對雙角色後的交付檔名','狀態','生成種子','單張生成提示'])
         for pair,(name,title,prompt,seed) in jobs.items():
             w.writerow([pair,name,title,pair+'--both.png','已匯入待驗收' if pair in inventory['art'] else '缺正式原圖',seed,prompt])
-if not args.page and args.ledger:raise SystemExit()
-if args.page not in jobs:parser.error('請指定畫風--模板，例如 01--P01')
-name,title,prompt,seed=jobs[args.page]
-print(prompt)
-if not args.model:raise SystemExit()
+if args.page and args.missing:parser.error('單張與缺件模式請擇一')
+if args.missing:
+    queue=[pair for pair in jobs if pair not in inventory['art'] and not (args.output/(pair+'.png')).exists()]
+elif args.page in jobs:
+    queue=[args.page]
+elif not args.page and args.ledger:
+    raise SystemExit()
+else:parser.error('請指定畫風--模板，例如 01--P01')
+if not args.model:
+    for pair in queue:print(pair,jobs[pair][2],sep='\t')
+    raise SystemExit()
 if not args.model.is_file() or not shutil.which('sd-cli'):parser.error('需要本機 sd-cli 及可使用的模型檔')
 args.output.mkdir(exist_ok=True,parents=True)
-dest=args.output/(args.page+'.png')
-if dest.exists():parser.error('候選稿已存在，請改用其他輸出目錄')
-with tempfile.TemporaryDirectory() as temp:
-    raw=Path(temp)/'render.png'
-    subprocess.run(['sd-cli','-m',str(args.model),'-p',prompt,'-W','2496','-H','3520',
-                    '-s',str(seed),'--steps','32','-o',str(raw)],check=True)
-    size=subprocess.check_output(['identify','-format','%wx%h',raw],text=True)
-    if size!='2496x3520':parser.error('模型輸出尺寸不符，未放大')
-    subprocess.run(['convert',raw,'-gravity','center','-crop','2480x3508+0+0','+repage',dest],check=True)
+for pair in queue:
+    _,_,prompt,seed=jobs[pair]
+    dest=args.output/(pair+'.png')
+    if dest.exists():parser.error('候選稿已存在，請改用其他輸出目錄')
+    print(pair,flush=True)
+    with tempfile.TemporaryDirectory(dir=args.output) as temp:
+        raw=Path(temp)/'render.png'
+        subprocess.run(['sd-cli','-m',str(args.model),'-p',prompt,'-W','2496','-H','3520',
+                        '-s',str(seed),'--steps','32','-o',str(raw)],check=True)
+        size=subprocess.check_output(['identify','-format','%wx%h',raw],text=True)
+        if size!='2496x3520':parser.error('模型輸出尺寸不符，未放大')
+        candidate=Path(temp)/'candidate.png'
+        subprocess.run(['convert',raw,'-gravity','center','-crop','2480x3508+0+0','+repage',candidate],check=True)
+        candidate.replace(dest)
 print('僅為候選稿，核實魚、豹、獨立構圖及畫質後才可命名為 --both.png')

@@ -44,12 +44,23 @@ for path in sorted(args.source.iterdir()):
     rgb=subprocess.check_output(['convert',path,'-colorspace','sRGB','-depth','8','rgb:-'])
     digest=hashlib.sha256(rgb).hexdigest()
     small=subprocess.check_output(['convert',path,'-colorspace','Gray','-resize','17x16!','-depth','8','gray:-'])
-    bits=''.join('1' if small[i]>small[i+1] else '0' for i in range(272) if i%17!=16)
-    fingerprint=int(bits,2)
+    # Compare both axes and their reflections. Flat regions are excluded
+    # from approximate matching because they carry too little information.
+    rows=[small[i:i+17] for i in range(0,len(small),17)]
+    variants=[]
+    for grid in (rows,rows[::-1]):
+        for flip in (False,True):
+            bits=[]
+            for row in grid:
+                if flip:row=row[::-1]
+                bits.extend('1' if x>y else '0' for x,y in zip(row,row[1:]))
+            variants.append(int(''.join(bits),2))
+    fingerprint=variants[0]
     for other,entry in inventory['art'].items():
         if other==pair:continue
         if entry['pixels']==digest:parser.error(f'{pair} 與 {other} 像素相同')
-        if 12<fingerprint.bit_count()<244 and (fingerprint^int(entry['shape'],16)).bit_count()<=6:
+        original=int(entry['shape'],16)
+        if any(12<v.bit_count()<244 and (v^original).bit_count()<=6 for v in variants):
             parser.error(f'{pair} 與 {other} 構圖指紋高度相似，需重新核實原圖')
     pending[pair]=path
     inventory['art'][pair]={'animals':'both','pixels':digest,'shape':format(fingerprint,'064x')}

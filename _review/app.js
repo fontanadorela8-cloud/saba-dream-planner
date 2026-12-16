@@ -58,9 +58,14 @@ function loadImage(src){
  return images.get(src);
 }
 // Only explicitly packaged review files may use a lower-resolution draft.
-const draftURL=pair=>window.reviewDrafts?.[pair];
+const draftFor=pair=>inventory.art[pair]?null:window.reviewDrafts?.[pair];
+const draftURL=pair=>draftFor(pair)?.url;
 const draftImage=pair=>draftURL(pair)?loadImage(draftURL(pair)):Promise.resolve(null);
-const compactProof=()=>currentPair()==='01--P01' && !inventory.art[currentPair()] && !!draftURL(currentPair());
+const draftLayouts={
+ '01--P01':{title:139,name:294,scale:.615,top:103,leftText:111},
+ '01--P02':{title:213,name:365,offset:65,scale:.575,top:165,leftText:87}
+};
+const draftLayout=()=>draftFor(currentPair()) && draftLayouts[currentPair()];
 function loadArt(kind,pair){
  if(!inventory.art[pair])return draftImage(pair);
  const url=assetURL(kind+'/'+pair+'.webp');
@@ -115,7 +120,8 @@ function layout(){
  const n=+template.value,m=+month.value;
  const items=[item(title+(monthly()?' ・ '+m+' 月':''),36,50,30),item('你的名字',462,60,16)];
  if(mode.selectedIndex===2)return [];
- if(compactProof()){items[0].x=139;items[1].x=294;items[1].y=61}
+ const draft=draftLayout();
+ if(draft){items[0].x=draft.title;items[1].x=draft.name;items[0].y+=draft.offset||0;items[1].y=61+(draft.offset||0)}
  const guided=mode.selectedIndex===0;
  function frame(x,y,w,h,label,rows=1,cols=1){
   items.push({...item('',x,y,100,'box'),w,h,rows,cols,theme:true,themeFrame:true});
@@ -153,11 +159,11 @@ function layout(){
   zones.forEach((zone,i)=>frame(...zone,labels[i]));
  }
  // Map the template body into the top portion, leaving the landscape unobstructed.
- const bodyTop=150, scaleY=compactProof() ? .615 : .94;
+ const bodyTop=150, scaleY=draft?.scale ?? .94;
  for(const o of items.slice(2)){
   o.x=40+(o.x-49)*540/520;
-  o.y=103+(o.y-bodyTop)*scaleY;
-  if(compactProof()&&o.type==='text'&&o.x<100)o.x=111;
+  o.y=(draft?.top ?? 103)+(o.y-bodyTop)*scaleY;
+  if(draft && o.type==='text' && o.x<100)o.x=draft.leftText;
   if(o.w)o.w*=540/520;
   if(o.h)o.h*=scaleY;
  }
@@ -181,7 +187,7 @@ function choose(i){
 }
 function openPage(){
  $('monthLabel').hidden=!monthly();
- key=[compactProof()?'saba13-proof':'saba13',currentPair(),mode.selectedIndex,monthly()?month.value:1].join('-');
+ key=[draftFor(currentPair())?'saba13-proof':'saba13',currentPair(),mode.selectedIndex,monthly()?month.value:1].join('-');
  let draft;
  try{
   draft=JSON.parse(localStorage.getItem(key));

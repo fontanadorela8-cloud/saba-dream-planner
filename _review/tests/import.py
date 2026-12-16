@@ -12,15 +12,21 @@ with tempfile.TemporaryDirectory() as folder:
     (work/'inventory.js').write_text('const inventory = {"art":{},"logo":false,"font":false};')
     source=work/'input'
     source.mkdir()
-    def run(ok):
+    def run(ok,reason=None):
         p=subprocess.run([sys.executable,work/'import-art.py',source],capture_output=True)
         assert (p.returncode==0)==ok,p.stderr
+        if reason:assert reason in p.stderr.decode(),p.stderr
     def solid(name,color,size='2480x3508'):
         subprocess.run(['convert','-size',size,'xc:'+color,source/name],check=True)
     solid('01--P01--mackerel.png','red','16x16')
     run(False)
     (source/'01--P01--mackerel.png').rename(source/'01--P01--both.png')
     run(False)
+    first=source/'01--P01--both.png'
+    second=source/'01--P02--both.png'
+    subprocess.run(['convert','-size','2480x3508','radial-gradient:white-black','-roll','+410+0',first],check=True)
+    subprocess.run(['convert',first,'-flop','-level','4%,98%',second],check=True)
+    run(False,'構圖指紋')
     solid('01--P01--both.png','#aa2244')
     shutil.copy(source/'01--P01--both.png',source/'01--P02--both.png')
     run(False)

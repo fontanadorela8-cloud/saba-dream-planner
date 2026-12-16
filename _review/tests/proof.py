@@ -25,6 +25,18 @@ with sync_playwright() as pw:
                 if kind=='png':page.click('#continue')
             assert '01--P01' in dl.value.suggested_filename
             dl.value.save_as(out/f'review-{width}.{kind}')
+        if page.evaluate("!!draftURL('01--P02')"):
+            page.select_option('#template','1')
+            page.wait_for_function('preview && preview.src===draftURL(currentPair())')
+            page.select_option('#layers','1')
+            page.fill('#content','小晴')
+            page.evaluate('select(null)')
+            page.locator('canvas').screenshot(path=out/f'goals-{width}.png')
+            for kind in ['png','pdf']:
+                with page.expect_download() as dl:
+                    page.click('#'+kind)
+                assert '01--P02' in dl.value.suggested_filename
+                dl.value.save_as(out/f'goals-review-{width}.{kind}')
         if width>500:
             seen=page.evaluate('''async()=>{
                 const pairs=new Set();
