@@ -1,55 +1,71 @@
-"""Test batch validation and rendering without registering test images in the checkout."""
+"""Temporary synthetic pixels test the renderer, never the artwork quality."""
+import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
-from tempfile import TemporaryDirectory
-import shutil
-import subprocess
-import json
-import sys
 from playwright.sync_api import sync_playwright
+from PIL import Image
+import fitz
 
-root=Path(__file__).resolve().parents[1]
-with TemporaryDirectory() as tmp:
-    work=Path(tmp)
-    for name in ('inventory.js','import-art.py','palettes.js'):
-        shutil.copy(root/name,work/name)
-    (work/'inventory.js').write_text('const inventory = {"styles":[],"font":false};')
+with tempfile.TemporaryDirectory() as folder:
+    work=Path(folder)
+    for name in ('import-art.py','palettes.js','stories.js'):
+        shutil.copy(Path(__file__).resolve().parents[1]/name,work/name)
+    (work/'inventory.js').write_text('const inventory = {"art":{},"logo":false,"font":false};')
     source=work/'input'
     source.mkdir()
-    def convert(*args):
-        subprocess.run(['convert',*args],check=True)
     def run(ok):
-        result=subprocess.run([sys.executable,work/'import-art.py',source],capture_output=True)
-        assert (result.returncode==0)==ok,result.stderr
-    convert('-size','2480x3508','xc:#7d3946',source/'01.png')
+        p=subprocess.run([sys.executable,work/'import-art.py',source],capture_output=True)
+        assert (p.returncode==0)==ok,p.stderr
+    def solid(name,color,size='2480x3508'):
+        subprocess.run(['convert','-size',size,'xc:'+color,source/name],check=True)
+    solid('01--saba.png','red','16x16')
     run(False)
-    convert('-size','1600x1600','xc:none','-fill','gold','-draw','circle 800,800 800,460',source/'01-decor.png')
-    convert('-size','100x100','xc:blue',source/'A01.png')
-    shutil.copy(source/'01-decor.png',source/'A01-decor.png')
+    (source/'01--saba.png').rename(source/'01--saba--mackerel.png')
     run(False)
-    assert not (work/'assets').exists()
-    convert('-size','2480x3508','xc:blue',source/'A01.png')
+    solid('01--saba--mackerel.png','#aa2244')
+    solid('01--leopard--leopard.png','#2266aa')
+    solid('02--leopard--both.png','#44aa22')
+    subprocess.run(['convert','-size','1200x480','xc:none','-fill','black','-draw','rectangle 30,30 1170,450',source/'logo.png'],check=True)
     run(True)
-    assert len(list((work/'assets').glob('*/*.webp')))==10
+    assert len(list((work/'assets').glob('*/*.webp')))==9
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
-        p=browser.new_page()
+        p=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']).new_page()
         paths=[]
         def serve(route):
             rel=route.request.url.split('/saba-dream-planner/')[-1]
-            path=work/rel
-            if path.is_file() and rel not in ['palettes.js','import-art.py']:
+            if rel=='inventory.js' or rel.startswith('assets/'):
                 paths.append(rel)
-                route.fulfill(path=path)
-            else:
-                route.continue_()
+                route.fulfill(path=work/rel)
+            else: route.continue_()
         p.route('**/*',serve)
         p.goto('http://127.0.0.1:18721/saba-dream-planner/')
-        p.wait_for_function('preview?.bg?.naturalWidth===1240')
-        assert 'assets/preview/01.webp' in paths and 'assets/decor/01-preview.webp' in paths
-        assert not any('original' in path for path in paths)
-        assert p.evaluate('canvas.getContext("2d").getImageData(2,2,1,1).data[0]') in range(119,132)
-        with p.expect_download() as event:
-            p.click('#png')
-            p.click('#continue')
-        assert 'assets/original/01.webp' in paths and 'assets/decor/01.webp' in paths
-        print('Batch import, missing/bad size rejection, preview and original loads passed')
+        p.wait_for_function('brandLogo && preview?.naturalWidth===1240')
+        assert not any('original' in s for s in paths)
+        for i,story,channel in [(0,'saba',0),(0,'leopard',2),(1,'leopard',1)]:
+            p.select_option('#story',story)
+            p.select_option('#styleChoice',str(i))
+            p.wait_for_function('preview && preview.src.includes(currentPair())')
+            assert p.evaluate('''ch=>[[0,0],[1239,0],[0,1753],[1239,1753]].every(([x,y])=>
+                canvas.getContext('2d').getImageData(x,y,1,1).data[ch]>160)''',channel)
+        p.evaluate('select(null)')
+        digest='''async ()=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',
+            canvas.getContext('2d').getImageData(0,0,1240,1754).data))).join()'''
+        baseline=p.evaluate(digest)
+        for switch in p.locator('#planes input').all():
+            switch.uncheck()
+            assert p.evaluate(digest)!=baseline
+            switch.check()
+            assert p.evaluate(digest)==baseline
+        for kind in ['png','pdf']:
+            with p.expect_download() as dl:
+                p.click('#'+kind)
+                if kind=='png':p.click('#continue')
+            if kind=='png': im=Image.open(dl.value.path()).convert('RGB')
+            else:
+                with fitz.open(dl.value.path(),filetype='pdf') as doc:
+                    pix=doc[0].get_pixmap()
+                    im=Image.frombytes('RGB',(pix.width,pix.height),pix.samples)
+            for x,y in [(.01,.01),(.99,.01),(.01,.99),(.99,.99),(.5,.9)]:
+                assert im.getpixel((int(x*im.width),int(y*im.height)))[1]>150
+            assert max(im.getpixel((int(.88*im.width),int(.95*im.height))))<40
+        assert 'assets/original/02--leopard.webp' in paths
+        print('Pair selection, four layer toggles, corner and logo pixels in PNG + PDF passed')

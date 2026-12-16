@@ -1,9 +1,11 @@
 #!/bin/sh
-# Assemble the existing site with review files in a fresh, isolated directory.
 set -eu
 cd "$(dirname "$0")"
 dest=$(mktemp -d)/saba-dream-planner
-mkdir "$dest"
-cp -R ../assets ../style.css "$dest/"
-cp -R assets *.js index.html "$dest/"
+mkdir -p "$dest/assets/demo"
+cp ../style.css *.js index.html "$dest/"
+cp ../assets/demo/characters.webp "$dest/assets/demo/"
+for name in original preview thumb fonts brand; do
+ if [ -d "assets/$name" ]; then cp -R "assets/$name" "$dest/assets/"; fi
+done
 echo "$dest"

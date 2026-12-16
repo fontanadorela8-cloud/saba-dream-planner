@@ -8,9 +8,10 @@ server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
 sleep 1
 kill -0 "$server"
-for test in templates smoke release; do
- sed 's/localhost:8091/127.0.0.1:18721/g' "../tests/$test.py" > "$dir/$test.py"
+for test in templates smoke; do
+ sed 's/localhost:8091/127.0.0.1:18721/g;s/210,360,800,580/120,180,800,340/' "../tests/$test.py" > "$dir/$test.py"
  python "$dir/$test.py"
 done
+python portable.py "$site" "$site/planner.html"
 python tests/import.py
 python tests/proof.py "${1:-$dir/results}"

@@ -1,1 +1,1 @@
-const inventory = {"styles":[],"font":false};
+const inventory = {"art":{},"logo":false,"font":false};

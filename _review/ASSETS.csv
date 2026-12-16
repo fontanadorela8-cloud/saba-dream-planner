@@ -1,31 +1,52 @@
-﻿館別,代碼,畫風,背景PNG_2480x3508,裝飾透明PNG_1600x1600,縮圖,預覽,正式背景,裝飾,裝飾預覽,色彩框線文字配置,正式缺件
-夢幻生活館,01,夢幻花園,01.png,01-decor.png,assets/thumb/01.webp,assets/preview/01.webp,assets/original/01.webp,assets/decor/01.webp,assets/decor/01-preview.webp,"palettes.js [""01""]",背景、裝飾待提供，衍生檔待生成
-夢幻生活館,02,星空童話,02.png,02-decor.png,assets/thumb/02.webp,assets/preview/02.webp,assets/original/02.webp,assets/decor/02.webp,assets/decor/02-preview.webp,"palettes.js [""02""]",背景、裝飾待提供，衍生檔待生成
-夢幻生活館,03,法式浪漫,03.png,03-decor.png,assets/thumb/03.webp,assets/preview/03.webp,assets/original/03.webp,assets/decor/03.webp,assets/decor/03-preview.webp,"palettes.js [""03""]",背景、裝飾待提供，衍生檔待生成
-夢幻生活館,04,森林療癒,04.png,04-decor.png,assets/thumb/04.webp,assets/preview/04.webp,assets/original/04.webp,assets/decor/04.webp,assets/decor/04-preview.webp,"palettes.js [""04""]",背景、裝飾待提供，衍生檔待生成
-夢幻生活館,11,復古金色藝術,11.png,11-decor.png,assets/thumb/11.webp,assets/preview/11.webp,assets/original/11.webp,assets/decor/11.webp,assets/decor/11-preview.webp,"palettes.js [""11""]",背景、裝飾待提供，衍生檔待生成
-夢幻生活館,13,都會知性女子,13.png,13-decor.png,assets/thumb/13.webp,assets/preview/13.webp,assets/original/13.webp,assets/decor/13.webp,assets/decor/13-preview.webp,"palettes.js [""13""]",背景、裝飾待提供，衍生檔待生成
-夢幻生活館,09,北歐慢生活,09.png,09-decor.png,assets/thumb/09.webp,assets/preview/09.webp,assets/original/09.webp,assets/decor/09.webp,assets/decor/09-preview.webp,"palettes.js [""09""]",背景、裝飾待提供，衍生檔待生成
-夢幻生活館,14,世界旅行手札,14.png,14-decor.png,assets/thumb/14.webp,assets/preview/14.webp,assets/original/14.webp,assets/decor/14.webp,assets/decor/14-preview.webp,"palettes.js [""14""]",背景、裝飾待提供，衍生檔待生成
-人文藝術館,A01,立體派拼貼,A01.png,A01-decor.png,assets/thumb/A01.webp,assets/preview/A01.webp,assets/original/A01.webp,assets/decor/A01.webp,assets/decor/A01-preview.webp,"palettes.js [""A01""]",背景、裝飾待提供，衍生檔待生成
-人文藝術館,A02,復古礦物色油畫,A02.png,A02-decor.png,assets/thumb/A02.webp,assets/preview/A02.webp,assets/original/A02.webp,assets/decor/A02.webp,assets/decor/A02-preview.webp,"palettes.js [""A02""]",背景、裝飾待提供，衍生檔待生成
-人文藝術館,A03,森林詩意繪本,A03.png,A03-decor.png,assets/thumb/A03.webp,assets/preview/A03.webp,assets/original/A03.webp,assets/decor/A03.webp,assets/decor/A03-preview.webp,"palettes.js [""A03""]",背景、裝飾待提供，衍生檔待生成
-人文藝術館,A04,雨夜印象派,A04.png,A04-decor.png,assets/thumb/A04.webp,assets/preview/A04.webp,assets/original/A04.webp,assets/decor/A04.webp,assets/decor/A04-preview.webp,"palettes.js [""A04""]",背景、裝飾待提供，衍生檔待生成
-人文藝術館,A05,日系電影油畫,A05.png,A05-decor.png,assets/thumb/A05.webp,assets/preview/A05.webp,assets/original/A05.webp,assets/decor/A05.webp,assets/decor/A05-preview.webp,"palettes.js [""A05""]",背景、裝飾待提供，衍生檔待生成
-人文藝術館,A06,聲音與時間,A06.png,A06-decor.png,assets/thumb/A06.webp,assets/preview/A06.webp,assets/original/A06.webp,assets/decor/A06.webp,assets/decor/A06-preview.webp,"palettes.js [""A06""]",背景、裝飾待提供，衍生檔待生成
-人文藝術館,A07,當代極簡藝術,A07.png,A07-decor.png,assets/thumb/A07.webp,assets/preview/A07.webp,assets/original/A07.webp,assets/decor/A07.webp,assets/decor/A07-preview.webp,"palettes.js [""A07""]",背景、裝飾待提供，衍生檔待生成
-人文藝術館,A08,韓系時尚網漫,A08.png,A08-decor.png,assets/thumb/A08.webp,assets/preview/A08.webp,assets/original/A08.webp,assets/decor/A08.webp,assets/decor/A08-preview.webp,"palettes.js [""A08""]",背景、裝飾待提供，衍生檔待生成
-醜萌怪物館,M01,兒童粗筆醜萌,M01.png,M01-decor.png,assets/thumb/M01.webp,assets/preview/M01.webp,assets/original/M01.webp,assets/decor/M01.webp,assets/decor/M01-preview.webp,"palettes.js [""M01""]",背景、裝飾待提供，衍生檔待生成
-醜萌怪物館,M02,厭世冷幽默,M02.png,M02-decor.png,assets/thumb/M02.webp,assets/preview/M02.webp,assets/original/M02.webp,assets/decor/M02.webp,assets/decor/M02-preview.webp,"palettes.js [""M02""]",背景、裝飾待提供，衍生檔待生成
-醜萌怪物館,M03,韓系怪可愛,M03.png,M03-decor.png,assets/thumb/M03.webp,assets/preview/M03.webp,assets/original/M03.webp,assets/decor/M03.webp,assets/decor/M03-preview.webp,"palettes.js [""M03""]",背景、裝飾待提供，衍生檔待生成
-醜萌怪物館,M04,法式天真藝術,M04.png,M04-decor.png,assets/thumb/M04.webp,assets/preview/M04.webp,assets/original/M04.webp,assets/decor/M04.webp,assets/decor/M04-preview.webp,"palettes.js [""M04""]",背景、裝飾待提供，衍生檔待生成
-醜萌怪物館,M05,暴躁蠟筆,M05.png,M05-decor.png,assets/thumb/M05.webp,assets/preview/M05.webp,assets/original/M05.webp,assets/decor/M05.webp,assets/decor/M05-preview.webp,"palettes.js [""M05""]",背景、裝飾待提供，衍生檔待生成
-醜萌怪物館,M06,荒謬超現實,M06.png,M06-decor.png,assets/thumb/M06.webp,assets/preview/M06.webp,assets/original/M06.webp,assets/decor/M06.webp,assets/decor/M06-preview.webp,"palettes.js [""M06""]",背景、裝飾待提供，衍生檔待生成
-醜萌怪物館,M07,日系鬆弛感,M07.png,M07-decor.png,assets/thumb/M07.webp,assets/preview/M07.webp,assets/original/M07.webp,assets/decor/M07.webp,assets/decor/M07-preview.webp,"palettes.js [""M07""]",背景、裝飾待提供，衍生檔待生成
-醜萌怪物館,M08,怪萌黏土藝術,M08.png,M08-decor.png,assets/thumb/M08.webp,assets/preview/M08.webp,assets/original/M08.webp,assets/decor/M08.webp,assets/decor/M08-preview.webp,"palettes.js [""M08""]",背景、裝飾待提供，衍生檔待生成
-全館,F04,童話手寫體,F04.woff2,,,,,,,,字型檔與網頁使用授權
-全館,共用,人物,,,,,,,,,品牌原稿待提供
-全館,共用,花豹,,,,,,,,,品牌原稿待提供
-全館,共用,鯖魚,,,,,,,,,品牌原稿待提供
-全館,共用,萌寵,,,,,,,,,品牌原稿待提供
-全館,共用,品牌頭像,,,,,,,,,品牌原稿待提供
+﻿畫風代碼,名稱,暫定故事,來源檔範例,原生規格,現況
+01,夢幻花園,鯖魚的故事,01--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+01,夢幻花園,花豹的故事,01--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+02,星空童話,鯖魚的故事,02--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+02,星空童話,花豹的故事,02--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+03,法式浪漫,鯖魚的故事,03--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+03,法式浪漫,花豹的故事,03--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+04,森林療癒,鯖魚的故事,04--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+04,森林療癒,花豹的故事,04--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+11,復古金色藝術,鯖魚的故事,11--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+11,復古金色藝術,花豹的故事,11--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+13,都會知性女子,鯖魚的故事,13--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+13,都會知性女子,花豹的故事,13--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+09,北歐慢生活,鯖魚的故事,09--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+09,北歐慢生活,花豹的故事,09--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+14,世界旅行手札,鯖魚的故事,14--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+14,世界旅行手札,花豹的故事,14--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A01,立體派拼貼,鯖魚的故事,A01--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A01,立體派拼貼,花豹的故事,A01--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A02,復古礦物色油畫,鯖魚的故事,A02--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A02,復古礦物色油畫,花豹的故事,A02--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A03,森林詩意繪本,鯖魚的故事,A03--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A03,森林詩意繪本,花豹的故事,A03--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A04,雨夜印象派,鯖魚的故事,A04--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A04,雨夜印象派,花豹的故事,A04--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A05,日系電影油畫,鯖魚的故事,A05--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A05,日系電影油畫,花豹的故事,A05--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A06,聲音與時間,鯖魚的故事,A06--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A06,聲音與時間,花豹的故事,A06--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A07,當代極簡藝術,鯖魚的故事,A07--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A07,當代極簡藝術,花豹的故事,A07--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A08,韓系時尚網漫,鯖魚的故事,A08--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+A08,韓系時尚網漫,花豹的故事,A08--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M01,兒童粗筆醜萌,鯖魚的故事,M01--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M01,兒童粗筆醜萌,花豹的故事,M01--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M02,厭世冷幽默,鯖魚的故事,M02--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M02,厭世冷幽默,花豹的故事,M02--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M03,韓系怪可愛,鯖魚的故事,M03--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M03,韓系怪可愛,花豹的故事,M03--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M04,法式天真藝術,鯖魚的故事,M04--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M04,法式天真藝術,花豹的故事,M04--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M05,暴躁蠟筆,鯖魚的故事,M05--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M05,暴躁蠟筆,花豹的故事,M05--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M06,荒謬超現實,鯖魚的故事,M06--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M06,荒謬超現實,花豹的故事,M06--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M07,日系鬆弛感,鯖魚的故事,M07--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M07,日系鬆弛感,花豹的故事,M07--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M08,怪萌黏土藝術,鯖魚的故事,M08--saba--mackerel.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+M08,怪萌黏土藝術,花豹的故事,M08--leopard--leopard.png,2480 × 3508 不透明 PNG,待提供，故事暫定
+共用,正式故事目錄,,stories.js,名稱、代碼及排序,待定
+共用,正式品牌標誌,,logo.png,1200 × 480 透明 PNG,待提供
+共用,童話手寫體,,F04.woff2,繁中及網頁輸出授權,待提供
