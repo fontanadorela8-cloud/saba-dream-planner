@@ -1,42 +1,11 @@
 'use strict';
-const styles = [
- ['01','夢幻花園','#bb849d','❀'],['02','星空童話','#484874','☾'],
- ['03','法式浪漫','#ce9181','⚜'],['04','森林療癒','#64877b','♧'],
- ['11','復古金色藝術','#ad844d','✵'],['13','都會知性女子','#856580','◇'],
- ['09','北歐慢生活','#94acbe','❄'],['14','世界旅行手札','#99705e','✈'],
- ['A01','立體派拼貼','#32716d'],['A02','復古礦物色油畫','#945739'],
- ['A03','森林詩意繪本','#657947'],['A04','雨夜印象派','#485577'],
- ['A05','日系電影油畫','#c37782'],['A06','聲音與時間','#68427a'],
- ['A07','當代極簡藝術','#a34134'],['A08','韓系時尚網漫','#b4587f'],
- ['M01','兒童粗筆醜萌','#528a31'],['M02','厭世冷幽默','#555356'],
- ['M03','韓系怪可愛','#9771ab'],['M04','法式天真藝術','#bc6744'],
- ['M05','暴躁蠟筆','#e26326'],['M06','荒謬超現實','#866644'],
- ['M07','日系鬆弛感','#73764e'],['M08','怪萌黏土藝術','#35798f']
-];
-const templates = [
- ['年度願景','我的年度關鍵字','想成為的自己','夢想中的生活','給未來的自己'],
- ['年度目標','工作與學習','生活與健康','財務與儲蓄','關係與陪伴'],
- ['年度總覽'],['四季計畫','春 ・ 一月至三月','夏 ・ 四月至六月','秋 ・ 七月至九月','冬 ・ 十月至十二月'],
- ['月度計畫'],['習慣追蹤'],
- ['夢想清單','想完成的事','第一步','預計日期','達成紀錄'],
- ['年度回顧','這一年的關鍵字','最深刻的回憶','克服的挑戰','寫給 2028 的自己'],
- ['財富管理','日期','收支項目','金額','結餘'],
- ['心情日記','今天的天氣與心情','發生了什麼','心裡的感受','我可以如何照顧自己'],
- ['健康管理','日期','睡眠時數','運動紀錄','飲水量'],
- ['閱讀學習','書名／課程','進度','心得摘記','實踐方法'],
- ['旅行計畫','目的地與日期','交通與住宿','行李清單','每日行程與預算'],
- ['人際關係','姓名','上次聯絡','重要日子','下次邀約'],
- ['專案管理','任務','負責人','截止日期','進度'],
- ['感恩日記','今天值得感謝的小事','想感謝的人','想感謝的自己','明天想傳遞的善意']
-];
+const {styles,templates}=catalog;
 const $ = id => document.getElementById(id);
 const canvas = document.querySelector('canvas');
 const template = $('template'), mode = $('mode'), month = $('month');
 const fields = ['content','font','size','color'];
 let styleIndex = 0, state, selected, key, preview, drag;
 setupPlanes();
-for(const story of stories)$('story').add(new Option(story.name,story.id));
-$('story').onchange=()=>{renderStyle(styleIndex);save()};
 const code = i => 'P'+String(i+1).padStart(2,'0');
 templates.forEach(([name],i)=>template.add(new Option(code(i)+' '+name,i)));
 for(let m=1;m<=12;m++) month.add(new Option('2027 年 '+m+' 月',m));
@@ -88,8 +57,12 @@ function loadImage(src){
  }
  return images.get(src);
 }
+// Only explicitly packaged review files may use a lower-resolution draft.
+const draftURL=pair=>window.reviewDrafts?.[pair];
+const draftImage=pair=>draftURL(pair)?loadImage(draftURL(pair)):Promise.resolve(null);
+const compactProof=()=>currentPair()==='01--P01' && !inventory.art[currentPair()] && !!draftURL(currentPair());
 function loadArt(kind,pair){
- if(!inventory.art[pair])return Promise.resolve(null);
+ if(!inventory.art[pair])return draftImage(pair);
  const url=assetURL(kind+'/'+pair+'.webp');
  if(kind==='preview')return loadImage(url);
  const img=new Image();img.src=url;
@@ -97,12 +70,12 @@ function loadArt(kind,pair){
 }
 function syncThumbs(){
  galleryButtons.forEach((btn,i)=>{
-  const id=styles[i][0], pair=pairId(id,$('story').value);
+  const id=styles[i][0], pair=pairId(id,+template.value);
   const face=btn.firstChild;
   if(face.dataset.pair===pair)return;
   face.dataset.pair=pair;face.textContent=id;
-  if(!inventory.art[pair])return;
-  const img=new Image();img.loading='lazy';img.alt='';img.src=assetURL('thumb/'+pair+'.webp');
+  if(!inventory.art[pair] && !draftURL(pair))return;
+  const img=new Image();img.loading='lazy';img.alt='';img.src=inventory.art[pair]?assetURL('thumb/'+pair+'.webp'):draftURL(pair);
   face.append(img);
  });
 }
@@ -142,6 +115,7 @@ function layout(){
  const n=+template.value,m=+month.value;
  const items=[item(title+(monthly()?' ・ '+m+' 月':''),36,50,30),item('你的名字',462,60,16)];
  if(mode.selectedIndex===2)return [];
+ if(compactProof()){items[0].x=139;items[1].x=294;items[1].y=61}
  const guided=mode.selectedIndex===0;
  function frame(x,y,w,h,label,rows=1,cols=1){
   items.push({...item('',x,y,100,'box'),w,h,rows,cols,theme:true,themeFrame:true});
@@ -179,11 +153,12 @@ function layout(){
   zones.forEach((zone,i)=>frame(...zone,labels[i]));
  }
  // Map the template body into the top portion, leaving the landscape unobstructed.
- const bodyTop=150, scaleY=.94;
+ const bodyTop=150, scaleY=compactProof() ? .615 : .94;
  for(const o of items.slice(2)){
-  o.x=30+(o.x-49)*560/520;
+  o.x=40+(o.x-49)*540/520;
   o.y=103+(o.y-bodyTop)*scaleY;
-  if(o.w)o.w*=560/520;
+  if(compactProof()&&o.type==='text'&&o.x<100)o.x=111;
+  if(o.w)o.w*=540/520;
   if(o.h)o.h*=scaleY;
  }
  for(const o of items)if(o.type==='text')o.themeText=true;
@@ -194,23 +169,21 @@ function save(){
  try{
   localStorage.setItem(key,JSON.stringify(state));
   localStorage.setItem('saba-style',styleIndex);
-  localStorage.setItem('saba-story',$('story').value);
+  localStorage.setItem('saba13-template',template.value);
   $('status').textContent='已儲存於此裝置';
  }catch{$('status').textContent='無法儲存，請下載備份'}
 }
 function choose(i){
- const ready=renderStyle(i);
- save();return ready;
+ styleIndex=i;
+ const ready=openPage();
+ save();
+ return ready;
 }
 function openPage(){
  $('monthLabel').hidden=!monthly();
- key=['saba-four',template.value,mode.selectedIndex,monthly()?month.value:1].join('-');
+ key=[compactProof()?'saba13-proof':'saba13',currentPair(),mode.selectedIndex,monthly()?month.value:1].join('-');
  let draft;
  try{
-  const saved=Number(localStorage.getItem('saba-style'));
-  if(styles[saved])styleIndex=saved;
-  const story=localStorage.getItem('saba-story');
-  if(stories.some(s=>s.id===story))$('story').value=story;
   draft=JSON.parse(localStorage.getItem(key));
  }catch{}
  state=draft||{items:layout(),opacity:100,hiddenLayers:[]};
@@ -359,6 +332,8 @@ const fontReady=inventory.font?new FontFace('F04','url('+assetURL('fonts/F04.wof
 async function output(kind){
 
  try{
+  const version=request, pair=currentPair();
+  const filename='Saba-2027-'+pair+(monthly()?'-'+month.value:'')+'-review';
   await fontReady;
   if(state.items.some(o=>{
    const [w,h]=measure(canvas.getContext('2d'),o);
@@ -368,9 +343,9 @@ async function output(kind){
    return;
   }
   await logoReady;
+  if(version!==request)return;
   if(state.items.some(o=>o.type==='sticker'))await ensureCharacters();
-  const version=request;
-  const art=await loadArt('original',currentPair());
+  const art=await loadArt('original',pair);
   if(version!==request)return;
   const page=document.createElement('canvas');
   page.width=2480;page.height=3508;
@@ -385,7 +360,7 @@ async function output(kind){
    window.print();
   }else{
    const link=document.createElement('a');
-   link.download='Saba-2027-'+code(+template.value)+'.'+kind;
+   link.download=filename+'.'+kind;
    link.href=url;document.body.append(link);link.click();link.remove();
   }
  }catch{$('status').textContent='輸出失敗，請檢查原圖或裝置記憶體'}
@@ -401,6 +376,12 @@ for(const kind of ['png','pdf','print']) $(kind).onclick=()=>{
  $('reminder').showModal();
 };
 $('cancel').onclick=()=>$('reminder').close();
+try{
+ const saved=Number(localStorage.getItem('saba-style'));
+ if(styles[saved])styleIndex=saved;
+ const last=localStorage.getItem('saba13-template');
+ if(last!==null && templates[last])template.value=last;
+}catch{}
 openPage();
 logoReady.catch(assetError);
 fontReady.catch(assetError);

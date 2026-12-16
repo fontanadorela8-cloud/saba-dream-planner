@@ -1,10 +1,10 @@
-// One file per illustrated style/story pair, shared by all templates.
-const pairId = (style,story) => style+'--'+story;
+// Exactly one independent source per style and template.
+const pairId = (style,index) => style+'--'+code(index);
 const assetURL = path => window.embedded?.[path] || './assets/'+path;
 const layerNames=['藝術原圖','功能表格','童話手寫文字','品牌 Logo'];
 const enabled=n=>!state.hiddenLayers.includes(n);
 const theme=()=>palettes[styles[styleIndex][0]];
-const currentPair=()=>pairId(styles[styleIndex][0],$('story').value);
+const currentPair=()=>pairId(styles[styleIndex][0],+template.value);
 function plane(o){
  if(o.type==='text')return 3;
  if(['box','table'].includes(o.type))return 2;
@@ -16,10 +16,11 @@ function ordered(){
 function syncLayers(){
  $('planes').querySelectorAll('input').forEach((el,i)=>el.checked=enabled(i+1));
  const missing=[];
- if(!inventory.art[currentPair()])missing.push('情境原圖');
+ if(!inventory.art[currentPair()])missing.push('雙角色原圖');
  if(!inventory.font)missing.push('F04 字型');
- if(!inventory.logo)missing.push('正式 Logo');
- $('proof').textContent=missing.length?'排版測試 ・ 待提供'+missing.join('、'):'測試預覽 ・ 美術待驗收';
+ if(!inventory.logo)missing.push('金色雙角色 Logo');
+  const label=compactProof()?'雙角色構圖試稿 1055 × 1491':'審稿預覽';
+ $('proof').textContent=currentPair()+' ・ '+label+(missing.length?' ・ 待提供'+missing.join('、'):' ・ 待驗收');
 }
 function setupPlanes(){
  layerNames.forEach((name,i)=>{
@@ -76,7 +77,7 @@ function paintPage(c,art,logo,editing){
  for(const o of ordered()){
   if(plane(o)===3&&!headingDrawn&&mode.selectedIndex!==2){
    c.fillStyle=t.ink;c.font='italic 17px Georgia';
-   c.fillText('2027   /   '+code(+template.value),38,25);
+   c.fillText('2027   /   '+code(+template.value),compactProof()?140:38,25);
    headingDrawn=true;
   }
   const [w,h,lines]=measure(c,o);
@@ -101,11 +102,14 @@ function paintPage(c,art,logo,editing){
    const w=logo.width*scale,h=logo.height*scale;
    c.drawImage(logo,590-w,854-h,w,h);
   }else if(editing){
-   c.fillStyle='#715d66';c.font='12px sans-serif';c.fillText('品牌標誌待補',506,831);
+   c.save();c.fillStyle='#715d66';c.font='12px sans-serif';
+   c.shadowColor=t.paper;c.shadowBlur=5;c.fillText('Logo 待補',512,839);c.restore();
   }
  }
- if(!art && !inventory.art[currentPair()]){
+ if(!inventory.art[currentPair()]){
   c.fillStyle=t.ink;c.font='13px sans-serif';
-  c.fillText('排版測試  ·  '+t.name+'  /  '+$('story').selectedOptions[0].text+'  ·  原畫待補',32,785);
+  if(art){c.fillStyle='#fff9efd9';c.beginPath();c.roundRect(24,832,215,30,13);c.fill();c.fillStyle=t.ink}
+  c.fillText(art?'構圖試稿  ·  1055 × 1491  ·  未驗收':'排版測試  ·  '+t.name+'  /  '+currentPair()+'  ·  原畫待補',32,art?842:785);
+  c.shadowBlur=0;
  }
 }

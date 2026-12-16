@@ -19,36 +19,44 @@ with sync_playwright() as pw:
         page.evaluate('select(null)')
         page.locator('#studio').screenshot(path=out/f'editor-{width}.png')
         page.locator('canvas').screenshot(path=out/f'layout-{width}.png')
+        for kind in ['png','pdf']:
+            with page.expect_download() as dl:
+                page.click('#'+kind)
+                if kind=='png':page.click('#continue')
+            assert '01--P01' in dl.value.suggested_filename
+            dl.value.save_as(out/f'review-{width}.{kind}')
         if width>500:
             seen=page.evaluate('''async()=>{
                 const pairs=new Set();
-                for(const story of stories){
-                    $('story').value=story.id;
-                    for(let i=0;i<styles.length;i++){
-                        await choose(i);
-                        for(let n=0;n<templates.length;n++){
-                            template.value=n;
-                            await openPage();
-                            if(!state.items.length || preview || !inventory.art[currentPair()] && !$('proof').textContent.includes('待提供'))throw Error('bad layout');
-                            pairs.add(currentPair()+':'+n);
-                        }
+                for(let i=0;i<styles.length;i++){
+                    await choose(i);
+                    for(let n=0;n<templates.length;n++){
+                        template.value=n;
+                        await openPage();
+                        const pair=currentPair();
+                        if(!state.items.length || !inventory.art[pair] && !draftURL(pair) && preview)throw Error('wrong art');
+                        pairs.add(pair);
                     }
                 }
                 return pairs.size;
             }''')
-            assert seen==768,seen
-        page.select_option('#story','leopard')
+            assert seen==384,seen
         page.select_option('#styleChoice','23')
         page.select_option('#template','0')
-        assert page.evaluate('state.items[1].content')=='小晴'
+        assert page.evaluate('state.items[1].content')=='你的名字'
+        page.select_option('#layers','1')
+        page.fill('#content','小雨')
+        page.select_option('#template','1')
+        assert page.evaluate('state.items[1].content')=='你的名字'
+        page.select_option('#template','0')
         page.reload()
-        assert page.evaluate('currentPair()')=='M08--leopard'
+        assert page.evaluate('currentPair()')=='M08--P01'
+        assert page.evaluate('state.items[1].content')=='小雨'
+        page.select_option('#styleChoice','0')
         assert page.evaluate('state.items[1].content')=='小晴'
         page.click('#stickers button:nth-child(2)')
         page.wait_for_function('selected?.type==="sticker"')
         page.click('#remove')
-        page.click('#png')
-        page.click('#cancel')
         with page.expect_download() as dl: page.click('#pdf')
         assert dl.value.suggested_filename.endswith('.pdf')
         assert not errors,errors

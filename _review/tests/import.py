@@ -7,7 +7,7 @@ import fitz
 
 with tempfile.TemporaryDirectory() as folder:
     work=Path(folder)
-    for name in ('import-art.py','palettes.js','stories.js'):
+    for name in ('import-art.py','catalog.js'):
         shutil.copy(Path(__file__).resolve().parents[1]/name,work/name)
     (work/'inventory.js').write_text('const inventory = {"art":{},"logo":false,"font":false};')
     source=work/'input'
@@ -17,15 +17,20 @@ with tempfile.TemporaryDirectory() as folder:
         assert (p.returncode==0)==ok,p.stderr
     def solid(name,color,size='2480x3508'):
         subprocess.run(['convert','-size',size,'xc:'+color,source/name],check=True)
-    solid('01--saba.png','red','16x16')
+    solid('01--P01--mackerel.png','red','16x16')
     run(False)
-    (source/'01--saba.png').rename(source/'01--saba--mackerel.png')
+    (source/'01--P01--mackerel.png').rename(source/'01--P01--both.png')
     run(False)
-    solid('01--saba--mackerel.png','#aa2244')
-    solid('01--leopard--leopard.png','#2266aa')
-    solid('02--leopard--both.png','#44aa22')
+    solid('01--P01--both.png','#aa2244')
+    shutil.copy(source/'01--P01--both.png',source/'01--P02--both.png')
+    run(False)
+    solid('01--P02--both.png','#2266aa')
+    solid('02--P02--both.png','#44aa22')
     subprocess.run(['convert','-size','1200x480','xc:none','-fill','black','-draw','rectangle 30,30 1170,450',source/'logo.png'],check=True)
     run(True)
+    assert (source/'logo.png').read_bytes()==(work/'assets/brand/logo.png').read_bytes()
+    shutil.copy(source/'01--P01--both.png',source/'03--P09--both.png')
+    run(False)
     assert len(list((work/'assets').glob('*/*.webp')))==9
     with sync_playwright() as pw:
         p=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']).new_page()
@@ -40,8 +45,8 @@ with tempfile.TemporaryDirectory() as folder:
         p.goto('http://127.0.0.1:18721/saba-dream-planner/')
         p.wait_for_function('brandLogo && preview?.naturalWidth===1240')
         assert not any('original' in s for s in paths)
-        for i,story,channel in [(0,'saba',0),(0,'leopard',2),(1,'leopard',1)]:
-            p.select_option('#story',story)
+        for i,n,channel in [(0,0,0),(0,1,2),(1,1,1)]:
+            p.select_option('#template',str(n))
             p.select_option('#styleChoice',str(i))
             p.wait_for_function('preview && preview.src.includes(currentPair())')
             assert p.evaluate('''ch=>[[0,0],[1239,0],[0,1753],[1239,1753]].every(([x,y])=>
@@ -59,6 +64,7 @@ with tempfile.TemporaryDirectory() as folder:
             with p.expect_download() as dl:
                 p.click('#'+kind)
                 if kind=='png':p.click('#continue')
+            assert '02--P02' in dl.value.suggested_filename
             if kind=='png': im=Image.open(dl.value.path()).convert('RGB')
             else:
                 with fitz.open(dl.value.path(),filetype='pdf') as doc:
@@ -67,5 +73,5 @@ with tempfile.TemporaryDirectory() as folder:
             for x,y in [(.01,.01),(.99,.01),(.01,.99),(.99,.99),(.5,.9)]:
                 assert im.getpixel((int(x*im.width),int(y*im.height)))[1]>150
             assert max(im.getpixel((int(.88*im.width),int(.95*im.height))))<40
-        assert 'assets/original/02--leopard.webp' in paths
+        assert 'assets/original/02--P02.webp' in paths
         print('Pair selection, four layer toggles, corner and logo pixels in PNG + PDF passed')

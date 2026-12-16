@@ -12,6 +12,9 @@ for test in templates smoke; do
  sed 's/localhost:8091/127.0.0.1:18721/g;s/210,360,800,580/120,180,800,340/' "../tests/$test.py" > "$dir/$test.py"
  python "$dir/$test.py"
 done
-python portable.py "$site" "$site/planner.html"
+python portable.py "$site" "$site/planner.html" ${2:+"$2"}
+mkdir -p "${1:-$dir/results}"
+cp "$site/planner.html" "${1:-$dir/results}"/
 python tests/import.py
+python tests/downloads.py
 python tests/proof.py "${1:-$dir/results}"
