@@ -19,7 +19,7 @@ function syncLayers(){
  if(!inventory.art[currentPair()])missing.push('雙角色原圖');
  if(!inventory.font)missing.push('F04 字型');
  if(!inventory.logo)missing.push('金色雙角色 Logo');
-  const label=draftFor(currentPair())?'雙角色構圖試稿 '+draftFor(currentPair()).size:'審稿預覽';
+ const label=inventory.art[currentPair()]?.review==='automatic'?'自動初篩通過，雙角色與美術待驗收':draftFor(currentPair())?'雙角色構圖試稿 '+draftFor(currentPair()).size:'審稿預覽';
  $('proof').textContent=currentPair()+' ・ '+label+(missing.length?' ・ 待提供'+missing.join('、'):' ・ 待驗收');
 }
 function setupPlanes(){

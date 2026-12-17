@@ -1,0 +1,9 @@
+torch==2.9.1+xpu
+torchvision==0.24.1+xpu
+diffusers==0.35.2
+transformers==4.57.3
+accelerate==1.12.0
+huggingface-hub==0.36.0
+safetensors==0.6.2
+Pillow==11.3.0
+numpy==2.2.6

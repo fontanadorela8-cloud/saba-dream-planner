@@ -17,7 +17,7 @@ if [ "$#" -gt 0 ]; then shift; fi
 python portable.py "$site" "$site/planner.html" "$@"
 mkdir -p "$out"
 cp "$site/planner.html" "$out"/
-python tests/queue.py
+python tests/job_queue.py
 python tests/import.py
 python tests/downloads.py
 python tests/proof.py "$out"
