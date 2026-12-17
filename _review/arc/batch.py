@@ -114,12 +114,12 @@ def process(engine,queue,work,inventory,attempts):
     for index,(pair,_,_,filename,_,seed,prompt) in enumerate(queue,1):
         for attempt in range(attempts):
             current=int(seed)+attempt*1000003
-            candidate=work/'pending'/f'{pair}-{current}.png'
+            candidate=work/'pending'/f'{pair}-{engine.mode}-{current}.png'
             failed=work/'rejected'/candidate.name
             if failed.exists():continue
             print(f'[{index}/{len(queue)}] {pair} 候選 {attempt+1}',flush=True)
             tick=time.monotonic()
-            record={'pair':pair,'seed':current,'resumed':candidate.exists()}
+            record={'model':engine.mode,'pair':pair,'seed':current,'resumed':candidate.exists()}
             if candidate.exists():
                 with Image.open(candidate) as im: image=im.copy()
             else:
@@ -131,7 +131,7 @@ def process(engine,queue,work,inventory,attempts):
                 detected,counts=engine.detect(image)
                 record['fish_leopard_boxes']=counts
                 if not detected:raise Reject('未同時檢出魚與豹，請複核')
-                entry.update(animals='both',review='automatic',seed=current)
+                entry.update(model=engine.mode,animals='both',review='automatic',seed=current)
                 original=work/'accepted'/filename
                 original.parent.mkdir(exist_ok=True)
                 if original.exists() and original.read_bytes()!=candidate.read_bytes():
@@ -155,8 +155,28 @@ def process(engine,queue,work,inventory,attempts):
             if pair in inventory['art']:break
     return accepted
 
+def benchmark(engine,row,work,load_seconds):
+    pair,_,_,_,_,seed,prompt=row
+    target=work/'benchmark'/engine.mode
+    sync=engine.torch.xpu.synchronize
+    sync()
+    start=time.perf_counter()
+    image=engine.generate(prompt,int(seed))
+    sync()
+    seconds=time.perf_counter()-start
+    if image.size!=SIZE:raise ValueError('測速尺寸錯誤')
+    save_image(image,target/(pair+'.png'),'PNG',compress_level=2)
+    data=dict(pair=pair,seed=int(seed),gpu=engine.gpu,model=engine.mode,steps=engine.steps,
+              size=SIZE,load_seconds=round(load_seconds,3),generation_seconds=round(seconds,3),
+              first_pass_hours_excluding_checks=round(seconds*384/3600,2))
+    atomic(target/'result.json',json.dumps(data,ensure_ascii=False,indent=2).encode())
+    print(f"{engine.mode} {engine.steps} 步，單張 {seconds:.2f} 秒，384 張純生成約 {seconds*384/3600:.2f} 小時")
+    print('未含安裝、載入、存檔、初篩及重試。測速結果位於',target)
+
 def main():
     parser=argparse.ArgumentParser()
+    parser.add_argument('--model',choices=['fast','standard'],default='standard')
+    parser.add_argument('--benchmark',action='store_true')
     parser.add_argument('--check',action='store_true')
     parser.add_argument('--limit',type=int,default=384)
     parser.add_argument('--attempts',type=int,default=2)
@@ -165,15 +185,20 @@ def main():
     if args.limit<1 or args.attempts<1:parser.error('參數須為正整數')
     rows=jobs()
     work=args.work.resolve()
+    if args.benchmark and not args.check:
+        start=time.perf_counter()
+        engine=Arc(args.model,benchmark=True)
+        benchmark(engine,rows[0],work,time.perf_counter()-start)
+        return
     inventory=assemble(work/'site')
     queue=[row for row in rows if row[0] not in inventory['art'] and any(
-        not (work/'rejected'/f'{row[0]}-{int(row[5])+a*1000003}.png').exists()
+        not (work/'rejected'/f'{row[0]}-{args.model}-{int(row[5])+a*1000003}.png').exists()
         for a in range(args.attempts))][:args.limit]
     print(f"24 × 16 = {len(rows)}，已登錄 {len(inventory['art'])}，本輪待處理 {len(queue)}")
     if args.check or not queue:return
     if shutil.disk_usage(work).free < 1024**3*25:
         raise RuntimeError('工作磁碟請預留至少 25 GiB，模型快取另計')
-    engine=Arc()
+    engine=Arc(args.model)
     accepted=process(engine,queue,work,inventory,args.attempts)
     print(f'新增 {accepted}，本輪未通過 {len(queue)-accepted}，完整紀錄 {work/"events.jsonl"}')
     print('請用 Preview.cmd 檢視本機審稿網站')

@@ -15,3 +15,7 @@ with ZipFile(sys.argv[1],'w',ZIP_DEFLATED) as z:
         script=(arc/name.lower()).read_text().replace('\n','\r\n')
         z.writestr('_review/arc/'+name.lower(),script)
         z.writestr(name,'@echo off\r\ncall "%~dp0_review\\arc\\'+name.lower()+'" %*\r\n')
+    for name,args in [('SpeedTest','--benchmark --model fast'),
+                      ('CompareStandard','--benchmark --model standard'),
+                      ('StartFast','--model fast')]:
+        z.writestr(name+'.cmd','@echo off\r\ncall "%~dp0Start.cmd" '+args+' %*\r\n')

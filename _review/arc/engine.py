@@ -21,29 +21,50 @@ def detection_valid(fish, leopard):
 def prompt_for(prompt):
     # Keep the species and story ahead of the CLIP token limit.
     style=prompt.split('3508. ',1)[1].split('. Two distinct',1)[0]
-    story=prompt.split('They ',1)[1].split('. Place',1)[0]
-    text=('blue striped mackerel fish and golden spotted leopard cub together at bottom, '
+    story=prompt.split('They ',1)[1].split('. Free composition',1)[0]
+    text=('blue striped mackerel fish and golden spotted leopard cub, dynamic composition, '
           +style+', '+story+', soft pale central wash, full bleed detailed storybook art')
     return text
 
 class Arc:
-    def __init__(self):
+    def __init__(self,mode="standard",benchmark=False):
         import torch
         self.torch=torch
         names=[torch.xpu.get_device_name(i) for i in range(torch.xpu.device_count())]
         idx=select_arc(names)
         torch.xpu.set_device(idx)
         self.device=f'xpu:{idx}'
+        self.gpu=names[idx]
+        self.mode=mode
+        self.steps=4 if mode=='fast' else 30
         print('GPU',names[idx],torch.__version__,flush=True)
         from diffusers import StableDiffusionXLPipeline
-        from transformers import Owlv2Processor, Owlv2ForObjectDetection
-        detector=os.getenv('SABA_OWL','google/owlv2-base-patch16-ensemble')
-        self.processor=Owlv2Processor.from_pretrained(detector)
-        self.detector=Owlv2ForObjectDetection.from_pretrained(detector).eval()
+        if not benchmark:
+            from transformers import Owlv2Processor, Owlv2ForObjectDetection
+            detector=os.getenv('SABA_OWL','google/owlv2-base-patch16-ensemble')
+            self.processor=Owlv2Processor.from_pretrained(detector)
+            self.detector=Owlv2ForObjectDetection.from_pretrained(detector).eval()
+        base=os.getenv('SABA_SDXL','stabilityai/stable-diffusion-xl-base-1.0')
+        extra={}
+        if mode=='fast':
+            from diffusers import UNet2DConditionModel
+            from huggingface_hub import hf_hub_download
+            from safetensors.torch import load_file
+            from accelerate import init_empty_weights
+            weights=os.getenv('SABA_LIGHTNING') or hf_hub_download(
+                'ByteDance/SDXL-Lightning','sdxl_lightning_4step_unet.safetensors')
+            config=UNet2DConditionModel.load_config(base,subfolder='unet')
+            with init_empty_weights():
+                unet=UNet2DConditionModel.from_config(config)
+            unet.load_state_dict(load_file(weights),strict=True,assign=True)
+            extra['unet']=unet.to(dtype=torch.float16)
         self.pipe=StableDiffusionXLPipeline.from_pretrained(
-            os.getenv('SABA_SDXL','stabilityai/stable-diffusion-xl-base-1.0'),
-            torch_dtype=torch.float16,variant='fp16',use_safetensors=True,
-            add_watermarker=False)
+            base,torch_dtype=torch.float16,variant='fp16',use_safetensors=True,
+            add_watermarker=False,**extra)
+        if mode=='fast':
+            from diffusers import EulerDiscreteScheduler
+            self.pipe.scheduler=EulerDiscreteScheduler.from_config(
+                self.pipe.scheduler.config,timestep_spacing='trailing')
         self.pipe.enable_vae_tiling()
         if os.getenv('SABA_LOW_MEMORY')=='1':
             self.pipe.enable_sequential_cpu_offload(device=self.device)
@@ -57,7 +78,7 @@ class Arc:
         text=prompt_for(prompt)
         with torch.inference_mode():
             image=self.pipe(prompt=text,negative_prompt='letters, words, watermark, logo, grids, contact sheet, borders, collage of pages, deformed',
-                width=2496,height=3520,num_inference_steps=30,guidance_scale=6.5,
+                width=2496,height=3520,num_inference_steps=self.steps,guidance_scale=0.0 if self.mode=="fast" else 6.5,
                 generator=torch.Generator(device='cpu').manual_seed(seed)).images[0]
         if image.size!=(2496,3520):
             raise RuntimeError('模型輸出尺寸不符，不放大')
@@ -68,9 +89,10 @@ class Arc:
         queries=['a blue striped mackerel fish','a fish with fins and tail',
                  'a spotted leopard cub','a leopard with black rosettes']
         boxes=[[],[]]
-        # Also inspect the bottom strip at higher effective resolution.
-        for top in (0,image.height//2):
-            region=image.crop((0,top,image.width,image.height))
+        # Full page and overlapping upper/lower crops in page coordinates.
+        h=image.height
+        for top,end in ((0,h),(0,3*h//5),(2*h//5,h)):
+            region=image.crop((0,top,image.width,end))
             inputs=self.processor(text=[queries],images=region,return_tensors='pt')
             with torch.inference_mode():
                 pred=self.detector(**inputs)

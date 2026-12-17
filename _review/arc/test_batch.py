@@ -9,6 +9,7 @@ from engine import prompt_for, detection_valid, select_arc
 from serve import ThreadingHTTPServer, Preview
 
 class Fixture:
+    mode="standard"
     calls=0
     def generate(self,prompt,seed):
         self.calls+=1
@@ -64,3 +65,23 @@ with tempfile.TemporaryDirectory() as tmp:
     assert process(engine,rows[1:2],work,inventory,2)==0 and engine.calls==4
     check_browser(site)
     print('PASS: 384 jobs, rejects, retry, restart, local preview and A4 PNG/PDF fixture')
+
+from types import SimpleNamespace
+from batch import benchmark, json
+expected='夢幻花園 星空童話 法式浪漫 森林療癒 復古金色藝術 都會知性女子 北歐慢生活 世界旅行手札 立體派拼貼 復古礦物色油畫 森林詩意繪本 雨夜印象派 日系電影油畫 聲音與時間 當代極簡藝術 韓系時尚網漫 兒童粗筆醜萌 厭世冷幽默 韓系怪可愛 法式天真藝術 暴躁蠟筆 荒謬超現實 日系鬆弛感 怪萌黏土藝術'.split()
+assert [r[1] for r in rows[::16]]==expected
+for row in rows:
+    prompt=prompt_for(row[-1])
+    assert 'Free composition' in row[-1] and 'lowest' not in row[-1]
+    assert 'bottom' not in prompt and 'mackerel' in prompt and 'leopard' in prompt
+with tempfile.TemporaryDirectory() as tmp:
+    for mode,steps in [('fast',4),('standard',30)]:
+        fixture=Fixture()
+        fixture.mode,fixture.steps,fixture.gpu=mode,steps,'fixture'
+        fixture.torch=SimpleNamespace(xpu=SimpleNamespace(synchronize=lambda:None))
+        benchmark(fixture,rows[0],Path(tmp),1)
+        target=Path(tmp)/'benchmark'/mode
+        assert fixture.calls==1 and (target/'01--P01.png').is_file()
+        assert json.loads((target/'result.json').read_text())['steps']==steps
+        assert not (Path(tmp)/'site').exists()
+print('PASS: 24 final styles, free composition and isolated benchmark fixtures')

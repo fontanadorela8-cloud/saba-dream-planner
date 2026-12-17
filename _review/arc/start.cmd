@@ -25,6 +25,7 @@ echo [4/4] Starting local generation and quality checks...
 "%PY%" batch.py %*
 if errorlevel 1 goto fail
 if /I "%~1"=="--check" goto done
+if /I "%~1"=="--benchmark" goto done
 call preview.cmd
 :done
 pause

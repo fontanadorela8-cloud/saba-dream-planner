@@ -12,12 +12,12 @@ worlds=[
  'midnight fairy castle and a stream of falling stars in ultramarine gouache',
  'Parisian silk ribbons and a pastel canal cafe in delicate Belle Epoque ink',
  'mossy spring under a cedar canopy, translucent woodland watercolor',
- 'gilded ginkgo fan leaves and an art nouveau reflecting pool on malachite',
- 'city rooftop water garden, couture brushwork and restrained fashion ink',
+ 'vintage gilded ginkgo fan leaves and an art nouveau reflecting pool on malachite',
+ 'intellectual city woman in a rooftop garden, couture fashion ink',
  'Nordic timber jetty by a still fjord, cozy muted screenprint',
  'old harbor and canvas luggage, layered travel journal pen and wash',
  'cubist marina collage of angular overlapping torn painted papers',
- 'textured lapis, rust and ochre impasto of an ancient mineral spring',
+ 'vintage lapis, rust and ochre oil impasto of an ancient mineral spring',
  'storybook lantern mushrooms and a stream under a willow, colored pencil',
  'impressionist broken reflections of umbrellas on a rainy river promenade',
  'cinematic Japanese coastal railway in summer oils and peach clouds',
@@ -62,8 +62,8 @@ for i,(style,name,*_) in enumerate(catalog['styles']):
                 'Two distinct lively characters: a blue silver mackerel fish with dark wavy dorsal stripes and forked tail, '
                 'and a golden leopard with black rosettes. Both clearly present in the same scene. '
                 f'They {plots[j]}. {angle}. '
-                f'Place the {"leopard" if seed%2 else "fish"} on lower left and the other at lower center. '
-                'Keep both faces in the lowest 16 percent. Reserve quiet lower right for future branding. '
+                'Free composition. Vary character positions, scale and visual priority with the story. '
+                'Reserve a small quiet corner at bottom right for the separate brand layer. '
                 'Light low contrast painted atmosphere across the central writing area with delicate texture to all edges. '
                 'Fresh composition, no lettering, logo, panels, collage of pages, tables or borders.')
         jobs[pair]=(name,title,prompt,seed)
