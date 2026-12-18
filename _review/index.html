@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鯖魚說囉｜2027 夢想手帳設計館</title>
+<style>#planes label{display:block;padding:3px}#planes input{accent-color:#765c93}#proof{font-size:14px;color:#84465d}#planes{grid-column:1/-1}#planes label{font-size:15px}
+.swatch{font:italic 28px Georgia;color:#fff}
+.swatch img{object-fit:cover}
+#proof{padding:10px 16px;background:#f5ecf2;border-radius:12px}
+#avatar:not([hidden]){object-fit:contain;border-radius:0;width:70px}
+aside>small{display:block;grid-column:1/-1;margin-top:14px}
+@media(max-width:800px){#add,#stickers{grid-column:1/-1;grid-template-columns:repeat(2,1fr)}}
+</style>
+<link rel="stylesheet" href="./style.css">
+<header><div class="wrap"><a class="brand" href="#"><img id="avatar" hidden alt="鯖魚說囉">鯖魚說囉</a>
+<button id="menu" aria-expanded="false" aria-label="選單">☰</button>
+<nav><a href="#styles">畫風選擇</a><a href="#studio">手帳設計</a><a href="#help">使用說明</a><a href="#follow">追蹤鯖魚</a></nav></div></header>
+<main>
+<section class="hero"><div class="wrap">
+<div class="intro"><small>✦　 鯖魚說囉 ・ 夢想手帳　 —　 2027</small>
+<h1><em>2027</em> 夢想手帳<br>設計館 <i>✧</i></h1>
+<p>挑一款喜歡的畫風，寫下心中的嚮往。<br>為自己設計一本獨一無二的 2027 手帳。</p>
+<a class="cta" href="#styles">開始設計手帳　 →</a><span class="note">免費使用 ・ 免登入</span><div class="social"></div></div>
+<div class="scene" aria-hidden="true"><div class="orbit"></div><div class="book"><div class="cover"><b>✦</b><div>2027</div>夢　想　手　帳
+<svg viewBox="0 0 200 150"><defs><g id="leaf"><path d="M0 0Q-16 -17 0 -33Q12 -17 0 0L0 -28"/></g><g id="stem"><path d="M98 150Q30 110 35 51"/><use href="#leaf" transform="translate(35 56) rotate(-12)"/><use href="#leaf" transform="translate(38 79) rotate(-60)"/><use href="#leaf" transform="translate(41 88) rotate(32)"/><use href="#leaf" transform="translate(55 110) rotate(-75)"/><use href="#leaf" transform="translate(65 120) rotate(12)"/></g></defs><use href="#stem"/><use href="#stem" transform="translate(200) scale(-1 1)"/><path d="M110 42a23 23 0 1 0 11 34 22 22 0 0 1-11-34Z"/><text x="108" y="63">✧</text><text x="72" y="33">✦</text><text x="96" y="118">✧</text></svg></div></div><div class="pen"></div></div>
+</div></section>
+<section class="wrap" id="styles"><small>01　 ───　 藝術館</small><h2>選擇你的畫風</h2><div id="gallery"></div><p class="hint">色票代表畫風配色。每款版型有獨立原畫，缺圖時顯示排版。試稿會標明尺寸。</p></section>
+<section class="wrap" id="studio"><small>02　 ───　 手帳工作室</small><h2>設計你的手帳</h2>
+<p id="proof" role="status"></p><div class="workspace"><aside>
+<label>功能模板<select id="template"></select></label>
+<label>版本<select id="mode"><option>引導文字版</option><option>自訂文字版</option><option>純空白版</option></select></label>
+<label hidden id="monthLabel">月份<select id="month"></select></label>
+<label>畫風<select id="styleChoice"></select></label><label>插畫濃淡<input id="opacity" type="range" value="100"></label>
+<fieldset id="planes"><legend>顯示圖層</legend></fieldset><div id="add"><button>＋文字</button><button>＋框框</button><button>＋表格</button><button>＋裝飾</button></div>
+<small>既有試排貼圖（選用）</small><div id="stickers"><button>＋人物</button><button>＋花豹</button><button>＋鯖魚</button><button>＋萌寵</button></div>
+<label>編輯物件<select id="layers"></select></label>
+<fieldset id="tools"><legend>選取項目</legend>
+<textarea id="content" aria-label="編輯文字" rows="3"></textarea>
+<select id="font" aria-label="字型"><option value="F04">F04 童話手寫體（暫用替代字型）</option><option value="serif">明體</option><option value="sans-serif">黑體</option><option value="cursive">手寫體</option></select>
+<label>字級／大小<input type="range" id="size" min="9" max="220"></label>
+<div id="gridOptions"><label>列數 <input id="rows" type="number" min="1" max="50"></label><label>欄數 <input id="cols" type="number" min="1" max="50"></label></div>
+<input id="color" type="color" aria-label="顏色"> <button id="remove">刪除</button></fieldset>
+<p id="status" role="status"></p>
+<button class="download" id="png">下載 PNG</button> <button class="download" id="pdf">下載 PDF</button> <button id="print">列印 A4</button>
+</aside><div class="desk"><canvas width="1240" height="1754"></canvas></div></div></section>
+<section class="wrap" id="help"><h2>使用說明</h2><p>點選紙上的文字，再於工具區修改。按住項目即可拖曳，調整大小請用滑桿。每個畫風、模板與版本分開儲存於此瀏覽器，清除網站資料會移除草稿。私人內容不會上傳。<br>列印請選 A4 直式、符合頁面並關閉頁首頁尾。手機下載後可用分享選單儲存。</p></section>
+<footer id="follow"><h2>鯖魚說囉</h2><div class="social"></div></footer>
+<dialog id="reminder" aria-labelledby="message"><h2 id="message">送你一份夢想，也送我一點鼓勵♡</h2>
+<p>這份手帳完全免費！如果你喜歡我的作品，歡迎追蹤、訂閱鯖魚說囉，讓我有動力繼續創作更多免費好物。</p>
+<div class="social"></div><button id="continue" class="download">直接下載</button> <button id="cancel">取消</button></dialog>
+</main><img id="paper" hidden alt="列印手帳">
+<script src="./inventory.js"></script><script src="./palettes.js"></script><script src="./catalog.js"></script><script src="./artwork.js"></script><script src="./app.js"></script></html>
